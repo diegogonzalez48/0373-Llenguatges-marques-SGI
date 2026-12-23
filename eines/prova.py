@@ -58,6 +58,7 @@ def main():
             dins = Path(t).resolve() / c[1]
             shutil.copytree(ARREL / "exemples" / c[1], dins)
             entorn = {**os.environ, "HOME": t, "LC_ALL": "C.UTF-8", "EINES": str(ARREL / "eines")}
+            entorn.pop("GITHUB_ACTIONS", None)      # yamllint canvia el format de la sortida si la troba
 
             def bloc(m):
                 nonlocal dolents, blocs
