@@ -1,0 +1,47 @@
+:root {
+  --principal: #1f3a5f;
+  --fons: #ffffff;
+  --text: #1c1c1c;
+  --suau: #eef2f7;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: system-ui, sans-serif;
+  line-height: 1.5;
+  color: var(--text);
+  background: var(--fons);
+}
+
+header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1rem;
+  color: white;
+  background: var(--principal);
+}
+
+nav ul { display: flex; gap: 1rem; margin: 0; padding: 0; list-style: none; }
+nav a { color: inherit; }
+
+main { display: grid; gap: 2rem; max-width: 70rem; margin: 0 auto; padding: 1rem; }
+
+table { width: 100%; border-collapse: collapse; }
+th, td { padding: 0.5rem; text-align: left; border-bottom: 1px solid #c5ccd6; }
+thead { background: var(--suau); }
+.num { text-align: right; white-space: nowrap; }
+.esgotat { color: #a12622; }
+
+footer { padding: 0 1rem; }
+
+label { display: block; }
+input { width: 100%; padding: 0.5rem; font: inherit; }
+
+/* Dues columnes quan hi ha prou espai */
+@media (min-width: 50rem) {
+  main { grid-template-columns: 2fr 1fr; }
+}

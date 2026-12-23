@@ -1,0 +1,50 @@
+name: Exemples dels apunts
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: "47 6 1 * *"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  prova:
+    name: Executa els exemples de les pàgines
+    runs-on: ubuntu-26.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_PASSWORD: prova # només per a aquesta execució
+        ports: ["127.0.0.1:5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 3s --health-retries 20
+    env:
+      PGHOST: 127.0.0.1
+      PGUSER: postgres
+      PGPASSWORD: prova
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # Les eines de la mateixa distribució que fa servir l'alumnat. Node i Java ja són al runner.
+      - run: >-
+          sudo apt-get update -q && sudo apt-get install -yq --no-install-recommends
+          libxml2-utils xsltproc jq yamllint python3-yaml python3-jsonschema basex postgresql-client
+
+      # Validador d'HTML i navegador simulat, amb les versions fixades.
+      - run: npm ci --prefix eines && echo "$PWD/eines/node_modules/.bin" >> "$GITHUB_PATH"
+
+      - run: bash -n exemples/cataleg/*.sh exemples/cataleg/odoo/*.sh
+
+      - run: docker compose -f exemples/cataleg/odoo/compose.yaml config --quiet
+
+      # python3 del sistema: hi ha les biblioteques instal·lades amb apt.
+      - run: /usr/bin/python3 eines/prova.py

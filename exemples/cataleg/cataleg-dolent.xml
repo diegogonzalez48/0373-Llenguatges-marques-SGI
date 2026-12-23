@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<cataleg proveidor="Subministraments Montseny" data="2026-13-01" moneda="EUR">
+  <producte ref="SW-024" categoria="xarxa">
+    <nom>Commutador gestionable de 24 ports</nom>
+    <preu>-189.00</preu>
+    <estoc>12</estoc>
+  </producte>
+  <producte ref="SW-024" categoria="xarxa">
+    <nom>Punt d'accés Wi-Fi 6</nom>
+    <preu>129.50</preu>
+    <estoc>pocs</estoc>
+  </producte>
+</cataleg>

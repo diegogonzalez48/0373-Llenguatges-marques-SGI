@@ -1,0 +1,45 @@
+# Odoo 20 Community + PostgreSQL 18 per a l'A7. Abans del primer cop: ./prepara.sh
+name: erp
+
+services:
+  bd:
+    image: postgres:18
+    environment:
+      POSTGRES_USER: odoo
+      POSTGRES_DB: postgres
+      POSTGRES_PASSWORD_FILE: /run/secrets/bd
+    secrets: [bd]
+    volumes:
+      - bd:/var/lib/postgresql
+    networks: [interna]            # cap port publicat
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U odoo -d postgres"]
+      interval: 5s
+      retries: 20
+    restart: unless-stopped
+
+  web:
+    image: odoo:20.0
+    depends_on:
+      bd:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:8069:8069"      # només des d'aquest equip
+    volumes:
+      - dades:/var/lib/odoo        # fitxers adjunts
+      - ./config:/etc/odoo:ro
+    networks: [interna, sortida]
+    restart: unless-stopped
+
+networks:
+  interna:
+    internal: true
+  sortida:
+
+volumes:
+  bd:
+  dades:
+
+secrets:
+  bd:
+    file: ./secrets/bd

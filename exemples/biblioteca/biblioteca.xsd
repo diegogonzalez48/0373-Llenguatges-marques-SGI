@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
+  <xs:element name="biblioteca">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="llibre" type="Llibre" minOccurs="0" maxOccurs="unbounded"/>
+      </xs:sequence>
+      <xs:attribute name="nom" type="xs:string" use="required"/>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:complexType name="Llibre">
+    <xs:sequence>
+      <xs:element name="titol" type="xs:string"/>
+      <xs:element name="autor" type="xs:string" maxOccurs="unbounded"/>
+      <xs:element name="preu" type="Preu" minOccurs="0"/>
+    </xs:sequence>
+    <xs:attribute name="id" type="xs:ID" use="required"/>
+    <xs:attribute name="categoria" type="Categoria" default="general"/>
+    <xs:attribute name="any" type="xs:gYear" use="required"/>
+  </xs:complexType>
+
+  <xs:simpleType name="Preu">
+    <xs:restriction base="xs:decimal">
+      <xs:minInclusive value="0"/>
+      <xs:fractionDigits value="2"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="Categoria">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="xarxes"/>
+      <xs:enumeration value="dades"/>
+      <xs:enumeration value="seguretat"/>
+      <xs:enumeration value="sistemes"/>
+      <xs:enumeration value="general"/>
+    </xs:restriction>
+  </xs:simpleType>
+</xs:schema>

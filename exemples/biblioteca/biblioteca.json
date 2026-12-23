@@ -1,0 +1,12 @@
+{
+  "nom": "Biblioteca de barri",
+  "llibres": [
+    {"id": "L1", "categoria": "xarxes", "any": 2018, "titol": "Introducció a les xarxes", "autors": ["Elena Riu"], "preu": 32.5},
+    {"id": "L2", "categoria": "dades", "any": 2021, "titol": "SQL pas a pas", "autors": ["Marc Dalmau"], "preu": 28},
+    {"id": "L3", "categoria": "seguretat", "any": 2023, "titol": "Criptografia pràctica", "autors": ["Sofia Keller"], "preu": 41.9},
+    {"id": "L4", "categoria": "general", "any": 2015, "titol": "Història de la informàtica", "autors": ["Elena Riu"], "preu": null},
+    {"id": "L5", "categoria": "sistemes", "any": 2021, "titol": "Linux al servidor", "autors": ["Marc Dalmau"], "preu": 35},
+    {"id": "L6", "categoria": "xarxes", "any": 2020, "titol": "Tallafocs i VPN", "autors": ["Elena Riu", "Sofia Keller"], "preu": 39},
+    {"id": "L7", "categoria": "dades", "any": 2012, "titol": "El model relacional", "autors": ["Marc Dalmau"], "preu": 24}
+  ]
+}

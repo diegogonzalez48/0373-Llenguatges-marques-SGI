@@ -1,0 +1,46 @@
+---
+# Catàleg inventat del proveïdor d'empresa.lab
+proveidor: Subministraments Montseny
+data: "2026-12-01"
+moneda: EUR
+productes:
+  - ref: SW-024
+    categoria: xarxa
+    nom: Commutador gestionable de 24 ports
+    preu: 189.00
+    estoc: 12
+  - ref: AP-006
+    categoria: xarxa
+    nom: Punt d'accés Wi-Fi 6
+    preu: 129.50
+    estoc: 0
+  - ref: CB-305
+    categoria: xarxa
+    nom: Cable Cat 6 & connectors RJ-45
+    preu: 84.90
+    estoc: 30
+  - ref: PT-014
+    categoria: ordinador
+    nom: Portàtil de 14 polzades
+    preu: 749.00
+    estoc: 5
+  - ref: SB-001
+    categoria: ordinador
+    nom: Sobretaula compacte
+    preu: 529.00
+    estoc: 8
+  - ref: MN-024
+    categoria: periferic
+    nom: Monitor de 24 polzades
+    preu: 139.00
+    estoc: 14
+  - ref: TC-102
+    categoria: periferic
+    nom: Teclat amb fil
+    preu: 14.95
+    estoc: 40
+  - ref: SA-650
+    categoria: energia
+    nom: SAI de 650 VA
+    preu: 79.00
+    estoc: 0

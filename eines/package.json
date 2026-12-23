@@ -1,0 +1,9 @@
+{
+  "name": "eines-0373",
+  "private": true,
+  "description": "Eines per comprovar els exemples dels apunts",
+  "dependencies": {
+    "jsdom": "31.3.0",
+    "vnu-jar": "26.12.22"
+  }
+}

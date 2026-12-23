@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<biblioteca nom="Biblioteca de barri">
+  <llibre id="L1" categoria="xarxes" any="2018">
+    <titol>Introducció a les xarxes</titol>
+    <autor>Elena Riu</autor>
+    <preu>32.50</preu>
+  </llibre>
+  <llibre id="L2" categoria="dades" any="2021">
+    <titol>SQL pas a pas</titol>
+    <autor>Marc Dalmau</autor>
+    <preu>28.00</preu>
+  </llibre>
+  <llibre id="L3" categoria="seguretat" any="2023">
+    <titol>Criptografia pràctica</titol>
+    <autor>Sofia Keller</autor>
+    <preu>41.90</preu>
+  </llibre>
+  <llibre id="L4" categoria="general" any="2015">
+    <titol>Història de la informàtica</titol>
+    <autor>Elena Riu</autor>
+  </llibre>
+  <llibre id="L5" categoria="sistemes" any="2021">
+    <titol>Linux al servidor</titol>
+    <autor>Marc Dalmau</autor>
+    <preu>35.00</preu>
+  </llibre>
+  <llibre id="L6" categoria="xarxes" any="2020">
+    <titol>Tallafocs i VPN</titol>
+    <autor>Elena Riu</autor>
+    <autor>Sofia Keller</autor>
+    <preu>39.00</preu>
+  </llibre>
+  <llibre id="L7" categoria="dades" any="2012">
+    <titol>El model relacional</titol>
+    <autor>Marc Dalmau</autor>
+    <preu>24.00</preu>
+  </llibre>
+</biblioteca>

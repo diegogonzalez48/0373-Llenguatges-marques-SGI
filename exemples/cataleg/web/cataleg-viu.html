@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="ca">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'">
+  <title>Catàleg viu · empresa.lab</title>
+  <link rel="stylesheet" href="estil.css">
+  <script src="cataleg.js" defer></script>
+</head>
+<body>
+  <main>
+    <section>
+      <h1>Catàleg d'equips</h1>
+      <p>
+        <label for="filtre">Filtra per nom</label>
+        <input id="filtre" type="search">
+      </p>
+      <p id="estat" role="status"></p>
+      <table>
+        <thead>
+          <tr><th scope="col">Referència</th><th scope="col">Nom</th><th scope="col">Preu</th><th scope="col">Estoc</th></tr>
+        </thead>
+        <tbody id="files"></tbody>
+      </table>
+      <button id="treu-esgotats" type="button">Treu els esgotats</button>
+    </section>
+  </main>
+</body>
+</html>

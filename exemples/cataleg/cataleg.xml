@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Catàleg inventat del proveïdor d'empresa.lab -->
+<cataleg proveidor="Subministraments Montseny" data="2026-12-01" moneda="EUR">
+  <producte ref="SW-024" categoria="xarxa">
+    <nom>Commutador gestionable de 24 ports</nom>
+    <preu>189.00</preu>
+    <estoc>12</estoc>
+  </producte>
+  <producte ref="AP-006" categoria="xarxa">
+    <nom>Punt d'accés Wi-Fi 6</nom>
+    <preu>129.50</preu>
+    <estoc>0</estoc>
+  </producte>
+  <producte ref="CB-305" categoria="xarxa">
+    <nom>Cable Cat 6 &amp; connectors RJ-45</nom>
+    <preu>84.90</preu>
+    <estoc>30</estoc>
+  </producte>
+  <producte ref="PT-014" categoria="ordinador">
+    <nom>Portàtil de 14 polzades</nom>
+    <preu>749.00</preu>
+    <estoc>5</estoc>
+  </producte>
+  <producte ref="SB-001" categoria="ordinador">
+    <nom>Sobretaula compacte</nom>
+    <preu>529.00</preu>
+    <estoc>8</estoc>
+  </producte>
+  <producte ref="MN-024" categoria="periferic">
+    <nom>Monitor de 24 polzades</nom>
+    <preu>139.00</preu>
+    <estoc>14</estoc>
+  </producte>
+  <producte ref="TC-102" categoria="periferic">
+    <nom>Teclat amb fil</nom>
+    <preu>14.95</preu>
+    <estoc>40</estoc>
+  </producte>
+  <producte ref="SA-650" categoria="energia">
+    <nom>SAI de 650 VA</nom>
+    <preu>79.00</preu>
+    <estoc>0</estoc>
+  </producte>
+</cataleg>

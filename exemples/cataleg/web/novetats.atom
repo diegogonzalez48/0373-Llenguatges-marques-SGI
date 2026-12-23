@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom" xml:lang="ca">
+  <title>Novetats del catàleg</title>
+  <id>https://www.empresa.lab/cataleg/</id>
+  <link rel="self" href="https://www.empresa.lab/cataleg/novetats.atom"/>
+  <link href="https://www.empresa.lab/cataleg/"/>
+  <updated>2026-12-01T09:00:00Z</updated>
+  <author><name>empresa.lab</name></author>
+  <entry>
+    <title>Torna a haver-hi SAI de 650 VA</title>
+    <id>https://www.empresa.lab/cataleg/novetats/2026-12-sai</id>
+    <link href="https://www.empresa.lab/cataleg/novetats/2026-12-sai"/>
+    <updated>2026-12-01T09:00:00Z</updated>
+    <summary>Arribaran deu unitats el 15 de desembre.</summary>
+  </entry>
+</feed>

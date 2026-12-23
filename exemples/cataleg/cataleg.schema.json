@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Catàleg de productes",
+  "type": "object",
+  "required": ["proveidor", "data", "moneda", "productes"],
+  "additionalProperties": false,
+  "properties": {
+    "proveidor": { "type": "string", "minLength": 1 },
+    "data": { "type": "string", "format": "date" },
+    "moneda": { "enum": ["EUR", "USD", "GBP"] },
+    "productes": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/producte" }
+    }
+  },
+  "$defs": {
+    "producte": {
+      "type": "object",
+      "required": ["ref", "categoria", "nom", "preu", "estoc"],
+      "additionalProperties": false,
+      "properties": {
+        "ref": { "type": "string", "pattern": "^[A-Z]{2}-[0-9]{3}$" },
+        "categoria": { "enum": ["xarxa", "ordinador", "periferic", "energia"] },
+        "nom": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "preu": { "type": "number", "exclusiveMinimum": 0 },
+        "estoc": { "type": "integer", "minimum": 0 },
+        "descripcio": { "type": "string" }
+      }
+    }
+  }
+}

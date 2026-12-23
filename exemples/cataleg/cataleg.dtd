@@ -1,0 +1,13 @@
+<!ELEMENT cataleg (producte+)>
+<!ATTLIST cataleg
+  proveidor CDATA #REQUIRED
+  data      CDATA #REQUIRED
+  moneda    (EUR|USD|GBP) "EUR">
+<!ELEMENT producte (nom, preu, estoc, descripcio?)>
+<!ATTLIST producte
+  ref       ID    #REQUIRED
+  categoria (xarxa|ordinador|periferic|energia) #REQUIRED>
+<!ELEMENT nom        (#PCDATA)>
+<!ELEMENT preu       (#PCDATA)>
+<!ELEMENT estoc      (#PCDATA)>
+<!ELEMENT descripcio (#PCDATA)>

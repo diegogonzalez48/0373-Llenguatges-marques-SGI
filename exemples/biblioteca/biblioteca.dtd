@@ -1,0 +1,10 @@
+<!ELEMENT biblioteca (llibre*)>
+<!ATTLIST biblioteca nom CDATA #REQUIRED>
+<!ELEMENT llibre (titol, autor+, preu?)>
+<!ATTLIST llibre
+  id        ID     #REQUIRED
+  categoria (xarxes|dades|seguretat|sistemes|general) "general"
+  any       CDATA  #REQUIRED>
+<!ELEMENT titol (#PCDATA)>
+<!ELEMENT autor (#PCDATA)>
+<!ELEMENT preu  (#PCDATA)>

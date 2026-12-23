@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
+
+  <!-- Tipus simples: què pot valer una dada -->
+  <xs:simpleType name="Referencia">
+    <xs:restriction base="xs:string">
+      <xs:pattern value="[A-Z]{2}-[0-9]{3}"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="Preu">
+    <xs:restriction base="xs:decimal">
+      <xs:minExclusive value="0"/>
+      <xs:fractionDigits value="2"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="Categoria">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="xarxa"/>
+      <xs:enumeration value="ordinador"/>
+      <xs:enumeration value="periferic"/>
+      <xs:enumeration value="energia"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="Text">
+    <xs:restriction base="xs:token">
+      <xs:minLength value="1"/>
+      <xs:maxLength value="80"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <!-- Tipus complex: quins elements hi ha, i en quin ordre -->
+  <xs:complexType name="Producte">
+    <xs:sequence>
+      <xs:element name="nom" type="Text"/>
+      <xs:element name="preu" type="Preu"/>
+      <xs:element name="estoc" type="xs:nonNegativeInteger"/>
+      <xs:element name="descripcio" type="xs:string" minOccurs="0"/>
+    </xs:sequence>
+    <xs:attribute name="ref" type="Referencia" use="required"/>
+    <xs:attribute name="categoria" type="Categoria" use="required"/>
+  </xs:complexType>
+
+  <!-- Element arrel -->
+  <xs:element name="cataleg">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="producte" type="Producte" maxOccurs="unbounded"/>
+      </xs:sequence>
+      <xs:attribute name="proveidor" type="Text" use="required"/>
+      <xs:attribute name="data" type="xs:date" use="required"/>
+      <xs:attribute name="moneda" type="xs:string" default="EUR"/>
+    </xs:complexType>
+    <xs:unique name="ref-unica">
+      <xs:selector xpath="producte"/>
+      <xs:field xpath="@ref"/>
+    </xs:unique>
+  </xs:element>
+</xs:schema>

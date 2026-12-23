@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="ca">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Catàleg d'equips · empresa.lab</title>
+  <link rel="stylesheet" href="estil.css">
+  <link rel="alternate" type="application/atom+xml" title="Novetats del catàleg" href="novetats.atom">
+</head>
+<body>
+  <header>
+    <h1>Catàleg d'equips</h1>
+    <nav aria-label="Principal">
+      <ul>
+        <li><a href="#productes">Productes</a></li>
+        <li><a href="#pressupost">Pressupost</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main>
+    <section id="productes">
+      <h2>Productes</h2>
+      <table>
+        <caption>Preus sense IVA, desembre de 2026</caption>
+        <thead>
+          <tr>
+            <th scope="col">Referència</th>
+            <th scope="col">Nom</th>
+            <th scope="col">Preu</th>
+            <th scope="col">Estoc</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">SW-024</th>
+            <td>Commutador gestionable de 24 ports</td>
+            <td class="num">189,00 €</td>
+            <td class="num">12</td>
+          </tr>
+          <tr class="esgotat">
+            <th scope="row">AP-006</th>
+            <td>Punt d'accés Wi-Fi 6</td>
+            <td class="num">129,50 €</td>
+            <td class="num">0</td>
+          </tr>
+          <tr>
+            <th scope="row">CB-305</th>
+            <td>Cable Cat 6 &amp; connectors RJ-45</td>
+            <td class="num">84,90 €</td>
+            <td class="num">30</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section id="pressupost">
+      <h2>Demana pressupost</h2>
+      <form action="/pressupost" method="post">
+        <p>
+          <label for="correu">Correu electrònic</label>
+          <input id="correu" name="correu" type="email" autocomplete="email" required>
+        </p>
+        <p>
+          <label for="ref">Referència</label>
+          <input id="ref" name="ref" pattern="[A-Z]{2}-[0-9]{3}" title="Dues majúscules, guió i tres xifres" required>
+        </p>
+        <p>
+          <label for="unitats">Unitats</label>
+          <input id="unitats" name="unitats" type="number" min="1" max="100" value="1" required>
+        </p>
+        <button>Envia</button>
+      </form>
+    </section>
+  </main>
+
+  <footer>
+    <p>Dades inventades. <a href="novetats.atom">Canal de novetats</a></p>
+  </footer>
+</body>
+</html>
