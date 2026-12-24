@@ -293,8 +293,8 @@ Un document que ha de fallar:
 <!-- prova: falla -->
 ```bash
 $ xmllint --noout --schema biblioteca.xsd dolenta.xml
-dolenta.xml:3: element llibre: Schemas validity error : Element 'llibre', attribute 'categoria': [facet 'enumeration'] The value 'cuina' is not an element of the set {'xarxes', 'dades', 'seguretat', 'sistemes', 'general'}.
-dolenta.xml:4: element autor: Schemas validity error : Element 'autor': This element is not expected. Expected is ( titol ).
+dolenta.xml:3: Schemas validity error : Element 'llibre', attribute 'categoria': [facet 'enumeration'] The value 'cuina' is not an element of the set {'xarxes', 'dades', 'seguretat', 'sistemes', 'general'}.
+dolenta.xml:4: Schemas validity error : Element 'autor': This element is not expected. Expected is ( titol ).
 dolenta.xml fails to validate
 ```
 
