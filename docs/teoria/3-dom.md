@@ -357,6 +357,215 @@ Qualsevol guió de la pàgina pot llegir `localStorage`: no hi desis testimonis 
 
 React, Vue, Angular o Svelte eviten manipular el DOM a mà: es descriu com ha de quedar la pàgina segons les dades i la biblioteca fa els canvis. Per sota, fan servir el mateix DOM.
 
+## Aprofundiment
+
+### En quin ordre s'executa
+
+<!-- fitxer: ordre.js -->
+```javascript title="ordre.js"
+console.log("1. comença");
+setTimeout(() => console.log("4. temporitzador de 0 ms"), 0);
+Promise.resolve().then(() => console.log("3. promesa"));
+console.log("2. acaba");
+```
+
+<!-- prova -->
+```bash
+$ node ordre.js
+1. comença
+2. acaba
+3. promesa
+4. temporitzador de 0 ms
+```
+
+JavaScript fa **una cosa cada vegada**. Primer acaba el codi que ha començat; després, les promeses; després, els temporitzadors i els clics. Dues conseqüències:
+
+- `setTimeout(f, 0)` no vol dir «ara», sinó «quan puguis».
+- Un bucle de tres segons **congela** la pàgina: ni el desplaçament ni els botons no responen.
+
+### Tres sorpreses amb llistes i nombres
+
+<!-- fitxer: sorpreses.js -->
+```javascript title="sorpreses.js"
+console.log([10, 9, 100, 1].sort());
+console.log([10, 9, 100, 1].sort((a, b) => a - b));
+console.log(["zebra", "àrea", "Oca"].sort((a, b) => a.localeCompare(b, "ca")));
+
+const original = { titol: "SQL", autors: ["Marc"] };
+const copia = { ...original };
+copia.titol = "Xarxes";
+copia.autors.push("Elena");
+console.log(original);
+
+console.log(Number(""), Number("12 €"), parseInt("12 €", 10), Number("3,5"));
+```
+
+<!-- prova -->
+```bash
+$ node sorpreses.js
+[ 1, 10, 100, 9 ]
+[ 1, 9, 10, 100 ]
+[ 'àrea', 'Oca', 'zebra' ]
+{ titol: 'SQL', autors: [ 'Marc', 'Elena' ] }
+0 NaN 12 NaN
+```
+
+| Línia | Què ha passat |
+| --- | --- |
+| 1 | `sort()` sense funció ordena com a **text** |
+| 3 | `localeCompare` col·loca bé accents i majúscules |
+| 4 | La còpia amb `...` és superficial: la llista d'autors és **la mateixa** |
+| 5 | Un camp buit val 0, i la coma decimal dona `NaN`: cal comprovar-ho abans de calcular |
+
+### Diners: en cèntims
+
+<!-- fitxer: diners.js -->
+```javascript title="diners.js"
+const preus = [0.1, 0.2, 0.3];
+const malament = preus.reduce((s, p) => s + p, 0);
+const centims = preus.reduce((s, p) => s + Math.round(p * 100), 0);
+console.log(malament, centims, (centims / 100).toFixed(2));
+```
+
+<!-- prova -->
+```bash
+$ node diners.js
+0.6000000000000001 60 0.60
+```
+
+### Llista viva, llista fixa
+
+Tres `<li class="dades">` i dues maneres d'eliminar-los:
+
+```javascript title="Provat al navegador"
+for (const li of document.getElementsByClassName("dades")) li.remove();   // en queda 1
+for (const li of document.querySelectorAll(".dades")) li.remove();        // en queden 0
+```
+
+En eliminar el primer, la llista viva s'escurça i el segon passa a ser el primer: el bucle, que ja va per la segona posició, **se'l salta**.
+
+### Pintar una taula sense obrir la porta a XSS
+
+```javascript
+function pinta(llibres) {
+  const cos = document.querySelector("#llibres tbody");
+  cos.replaceChildren(...llibres.map((l) => {
+    const fila = document.createElement("tr");
+    for (const valor of [l.titol, l.any, l.preu ?? "—"]) {
+      fila.insertCell().textContent = valor;
+    }
+    return fila;
+  }));
+}
+```
+
+| Decisió | Motiu |
+| --- | --- |
+| `textContent` | Un títol amb `<script>` es veu com a text |
+| `replaceChildren` amb totes les files | Una sola modificació del document, i no una per fila |
+| `?? "—"` | `null` i `undefined` donen un guió; un preu de 0 es respecta. Amb `||`, el zero també es perdria |
+
+### Un formulari ben validat
+
+```javascript
+const formulari = document.querySelector("#alta");
+const error = document.querySelector("#error");          // <p id="error" role="alert">
+
+formulari.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const dades = Object.fromEntries(new FormData(formulari));
+  const any = Number(dades.any);
+  if (!Number.isInteger(any) || any < 1450 || any > new Date().getFullYear()) {
+    error.textContent = "L'any no és correcte.";
+    formulari.elements.any.focus();
+    return;
+  }
+  const r = await fetch("/api/llibres", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ ...dades, any }),
+  });
+  error.textContent = r.ok ? "" : `No s'ha pogut desar (${r.status}).`;
+});
+```
+
+`role="alert"` fa que un lector de pantalla llegeixi l'error. El `focus()` porta la persona al camp que ha de corregir. I el servidor ho torna a comprovar **tot**.
+
+### Esperar que acabi d'escriure
+
+Un cercador que demana dades a cada tecla fa 18 peticions per escriure «Tallafocs i xarxes». Amb una espera, en fa una:
+
+<!-- fitxer: espera.js -->
+```javascript title="espera.js"
+function espera(funcio, ms) {
+  let id;
+  return (...args) => {
+    clearTimeout(id);
+    id = setTimeout(() => funcio(...args), ms);
+  };
+}
+
+let peticions = 0;
+const cerca = espera((text) => console.log(`petició ${++peticions}: ${text}`), 50);
+for (let i = 1; i <= 18; i++) cerca("Tallafocs i xarxes".slice(0, i));
+```
+
+<!-- prova -->
+```bash
+$ node espera.js
+petició 1: Tallafocs i xarxes
+```
+
+A la pàgina: `camp.addEventListener("input", espera(…, 300))`.
+
+### Missatges de la consola
+
+| Missatge | Causa habitual |
+| --- | --- |
+| `Cannot read properties of null` | El selector no troba res, o el guió s'executa abans que existeixi l'element: `defer` |
+| `x is not defined` | Nom mal escrit o fitxer no carregat |
+| `x is not a function` | S'ha cridat una cosa que no ho és; sovint, un `id` amb el mateix nom |
+| `Unexpected token '<' … is not valid JSON` | S'esperava JSON i ha arribat una **pàgina HTML**, sovint un error 404 |
+| `blocked by CORS policy` | L'altre servidor no autoritza el nostre origen. S'arregla **allà** |
+| `… violates the following Content Security Policy directive` | La política funciona: el guió ha d'anar en un fitxer |
+
+## Exercicis resolts
+
+??? example "1. Què escriu?"
+    ```javascript
+    const quantitat = document.querySelector("#q").value;   // l'usuari escriu 2
+    console.log(quantitat + 1, quantitat * 1 + 1, quantitat === 2);
+    ```
+
+    `21 3 false`. `value` és text: `+` enganxa, `*` converteix, i `===` no troba iguals un text i un nombre. Es converteix **una vegada**, en llegir-lo: `Number(…)`.
+
+??? example "2. Troba la injecció"
+    ```javascript
+    const nom = new URLSearchParams(location.search).get("nom");
+    document.querySelector("#salutacio").innerHTML = "Hola, " + nom;
+    ```
+
+    És un XSS **basat en el DOM**: qui envia l'enllaç `?nom=<img src=x onerror=…>` executa codi al navegador de qui l'obre. El servidor no hi veu res estrany. Amb `textContent` s'acaba el problema.
+
+??? example "3. Els botons nous no funcionen"
+    S'ha posat un escoltador a cada botó «Eliminar» en carregar la pàgina. Els de les files afegides després no fan res. Arregla-ho amb un sol escoltador.
+
+    ```javascript
+    document.querySelector("tbody").addEventListener("click", (e) => {
+      const boto = e.target.closest("button.elimina");
+      if (boto) boto.closest("tr").remove();
+    });
+    ```
+
+    És la **delegació**: el clic puja fins al `tbody`, que sempre hi és. `closest` també funciona si es prem la icona de dins del botó.
+
+??? example "4. Mostra els errors"
+    ```javascript
+    const dades = await (await fetch("/api/llibres")).json();
+    ```
+
+    Falten tres casos: **xarxa** caiguda (`fetch` llança un error), resposta **404 o 500** (no en llança cap, cal mirar `ok`) i resposta que **no és JSON**. Un `try` amb `if (!r.ok) throw …` a dins els recull tots, i la persona ha de veure un missatge, no una pàgina buida.
+
 ## Preguntes de repàs
 
 ??? question "El formulari ja comprova la dada amb JavaScript. Per què ho ha de repetir el servidor?"

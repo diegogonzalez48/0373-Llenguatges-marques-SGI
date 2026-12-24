@@ -437,6 +437,179 @@ Un **agregador** pot ser una aplicació (Thunderbird), un servei web o un progra
 | Enviar dades sense xifrar | Tot el web amb HTTPS |
 | Informació oblidada | Cap contrasenya ni comentari intern al codi: tothom el pot llegir |
 
+## Aprofundiment
+
+### El que s'escriu i el que entén el navegador
+
+```html title="El que hem escrit"
+<p>Horari: <div>de 9 a 14 h</div></p>
+```
+
+```html title="L'arbre que en fa el navegador"
+<p>Horari: </p><div>de 9 a 14 h</div><p></p>
+```
+
+Un `<div>` no pot anar dins d'un `<p>`. El navegador tanca el paràgraf, treu el `<div>` a fora i inventa un paràgraf buit per a l'etiqueta de tancament que sobra. La regla `p div { color: red }` no s'aplicarà mai, i mirant el fitxer no s'entén per què. L'**inspector** ensenya l'arbre real.
+
+### Què rep el servidor
+
+El formulari de cerca, amb «Tallafocs & VPN» al camp i enviat amb `get`:
+
+<!-- prova -->
+```bash
+$ node -p "new URLSearchParams({ t: 'Tallafocs & VPN', c: 'xarxes', any: 'més de 5' }).toString()"
+t=Tallafocs+%26+VPN&c=xarxes&any=m%C3%A9s+de+5
+```
+
+| Caràcter | A l'URL | Per què |
+| --- | --- | --- |
+| Espai | `+` | Un URL no pot tenir espais |
+| `&` | `%26` | Separa un camp del següent |
+| `é` | `%C3%A9` | Els dos bytes d'UTF-8 |
+
+Tot això queda a l'historial, als favorits i als registres del servidor i del proxy. Per això una contrasenya no s'envia **mai** amb `get`.
+
+### Contrast, calculat
+
+<!-- fitxer: contrast.js -->
+```javascript title="contrast.js"
+function lluminositat(hex) {
+  const [r, g, b] = hex.match(/\w\w/g).map((x) => {
+    const c = parseInt(x, 16) / 255;
+    return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+for (const [text, fons] of [["#1f3a5f", "#ffffff"], ["#8a8a8a", "#ffffff"], ["#e67e22", "#ffffff"], ["#000000", "#e67e22"]]) {
+  const [clar, fosc] = [lluminositat(text), lluminositat(fons)].sort((a, b) => b - a);
+  const c = (clar + 0.05) / (fosc + 0.05);
+  console.log(text, "sobre", fons, c.toFixed(2), c >= 4.5 ? "correcte" : c >= 3 ? "només text gran" : "insuficient");
+}
+```
+
+<!-- prova -->
+```bash
+$ node contrast.js
+#1f3a5f sobre #ffffff 11.48 correcte
+#8a8a8a sobre #ffffff 3.45 només text gran
+#e67e22 sobre #ffffff 2.85 insuficient
+#000000 sobre #e67e22 7.37 correcte
+```
+
+Text blanc sobre un botó taronja és molt habitual i **no arriba** al mínim. Amb text negre, sobra.
+
+### Quina regla guanya
+
+| Regla | `id` | Classes | Elements |
+| --- | --- | --- | --- |
+| `#menu li` | 1 | 0 | 1 |
+| `.actiu.destacat` | 0 | 2 | 0 |
+| `nav ul li.actiu a` | 0 | 1 | 4 |
+| `style="…"` a l'HTML | Guanya totes les anteriors | | |
+
+Quan una regla «no fa cas», l'ordre de comprovació és:
+
+1. El selector troba l'element? (inspector)
+2. Surt **ratllada**? Una altra més específica la guanya.
+3. Surt amb un avís? La propietat o el valor estan mal escrits.
+4. El full s'ha carregat, o es veu el de la memòria cau?
+
+Afegir `!important` resol el problema d'avui i en crea un altre per demà: la propera regla també l'haurà de portar.
+
+### La caixa, amb números
+
+`width: 300px; padding: 20px; border: 5px solid; margin: 10px`
+
+| | `content-box` (per defecte) | `border-box` |
+| --- | --- | --- |
+| Amplada visible | 300 + 40 + 10 = **350 px** | **300 px** |
+| Espai del contingut | 300 px | 300 − 40 − 10 = 250 px |
+| Espai que ocupa, amb marge | 370 px | 320 px |
+
+Tres columnes de 33,33 % amb farciment **no caben** en una fila amb `content-box`. És la raó de la línia que obre gairebé tots els fulls d'estil: `*, *::before, *::after { box-sizing: border-box; }`.
+
+### Protegir els fitxers d'un altre servidor
+
+Si una pàgina carrega un guió d'un servidor aliè i algú el modifica, el codi modificat s'executa a la nostra pàgina. L'atribut `integrity` porta el resum del fitxer que esperem:
+
+<!-- prova -->
+```bash
+$ printf 'console.log("hola");' > guio.js
+$ echo "sha384-$(openssl dgst -sha384 -binary guio.js | openssl base64 -A)"
+sha384-xmmcoZfVS4NFcmnRIQ3Xc43pM7b/fW7kc5Stt143Ea3OMJAS6B/efablnfcMS3Bn
+$ printf 'console.log("robat");' > guio.js
+$ echo "sha384-$(openssl dgst -sha384 -binary guio.js | openssl base64 -A)"
+sha384-hRBQVsxn9B5t7MwjvbaczyUj2Z2TtFxoJrYSVTqPvzYT0UlWH8xKqpvlrfu/kA5c
+```
+
+```html
+<script src="https://cdn.example/guio.js" integrity="sha384-…" crossorigin="anonymous"></script>
+```
+
+Si el resum no coincideix, el navegador **no l'executa**. L'alternativa més senzilla és tenir el fitxer al nostre servidor.
+
+### Llegir un canal amb una ordre
+
+<!-- prova -->
+```bash title="Els títols d'un Atom i d'un RSS"
+$ xmllint --xpath '//*[local-name()="entry"]/*[local-name()="title"]/text()' novetats.atom
+Nou llibre: Tallafocs i VPN
+$ xmllint --xpath '//item/title/text()' novetats.rss
+Nou llibre: Tallafocs i VPN
+```
+
+Atom té espai de noms i RSS no: per això una consulta és més llarga. Un guió que faci això cada matí amb els canals de seguretat dels fabricants és un sistema d'avisos que no costa res.
+
+### Llista abans de publicar
+
+- [ ] `lang`, `charset` i `viewport`.
+- [ ] Un sol `<h1>`, i cap nivell saltat.
+- [ ] `alt` a totes les imatges; buit si són decoratives.
+- [ ] `label` a tots els camps.
+- [ ] Es pot fer tot amb el **teclat** i es veu on és el focus.
+- [ ] Contrast comprovat.
+- [ ] A 320 px d'amplada no cal desplaçar-se de costat.
+- [ ] Zero errors al validador.
+- [ ] Cap comentari intern ni contrasenya al codi.
+
+## Exercicis resolts
+
+??? example "1. Millora l'HTML"
+    ```html
+    <div class="titol"><b>Llibres</b></div>
+    <div onclick="obre()">Més informació</div>
+    <img src="x.png">
+    ```
+
+    ```html
+    <h2>Llibres</h2>
+    <button type="button">Més informació</button>
+    <img src="x.png" alt="Portada d'Introducció a les xarxes">
+    ```
+
+    Un `<div>` amb `onclick` no rep el focus del teclat ni s'anuncia com a botó. `<button>` ho fa tot sol. Si porta a una altra pàgina, no és un botó: és un `<a href>`.
+
+??? example "2. De quin color és?"
+    ```css
+    p { color: black; }
+    .avis { color: orange; }
+    article p { color: blue; }
+    p.avis { color: red; }
+    ```
+    `<article><p class="avis">Tancat</p></article>`
+
+    **Vermell**. `p.avis` suma una classe i un element (0,1,1); `.avis` en té una (0,1,0); `article p`, cap classe (0,0,2). L'ordre no hi intervé perquè no hi ha empat.
+
+??? example "3. La pàgina no s'adapta"
+    Al mòbil la pàgina es veu minúscula, i el full té `@media (max-width: 600px)`. Què hi falta?
+
+    El `<meta name="viewport" …>`. Sense ell, el mòbil fingeix una pantalla d'uns 980 px i la condició no es compleix mai.
+
+??? example "4. Un canal que repeteix les notícies"
+    Cada nit, el web torna a generar el canal i a l'agregador totes les notícies surten com a noves. Per què?
+
+    L'`id` canvia cada vegada, segurament perquè es calcula amb la data d'avui o a l'atzar. Ha de ser **fix**: l'adreça permanent de la notícia o un UUID desat a la base. Si només es corregeix el text, es canvia `updated` i no l'`id`.
+
 ## Preguntes de repàs
 
 ??? question "Per què convé `<nav>` en lloc de `<div class=menu>`?"

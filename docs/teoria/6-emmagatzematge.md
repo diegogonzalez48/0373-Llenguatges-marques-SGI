@@ -411,6 +411,175 @@ db.llibres.deleteOne({ titol: "Ètica digital" })
 En un sistema repartit entre diversos nodes, quan es talla la comunicació s'ha de triar entre continuar responent (**disponibilitat**) o respondre només dades segures (**consistència**). Moltes bases documentals permeten
 triar-ho per operació. Es desenvolupa a [0377, bloc 5](https://diegogonzalez48.github.io/0377-Administracio-SGBD/teoria/5-distribuides/).
 
+## Aprofundiment
+
+### Una injecció en XPath
+
+Una aplicació antiga desa els usuaris en XML i comprova l'entrada enganxant el que escriu la persona:
+
+<!-- fitxer: usuaris.xml -->
+```xml title="usuaris.xml"
+<usuaris><u nom="nuria" clau="clau-inventada-1"/><u nom="admin" clau="clau-inventada-2"/></usuaris>
+```
+
+<!-- fitxer: entra.sh -->
+```bash title="entra.sh (malament)"
+n=$(xmllint --xpath "count(//u[@nom='$1' and @clau='$2'])" usuaris.xml)
+[ "$n" -gt 0 ] && echo "Benvingut, $1" || echo "Accés denegat"
+```
+
+<!-- fitxer: entra.xq -->
+```xquery title="entra.xq (bé: els valors són variables)"
+declare variable $nom external;
+declare variable $clau external;
+if (doc("usuaris.xml")//u[@nom = $nom and @clau = $clau]) then "Benvingut, " || $nom else "Accés denegat"
+```
+
+<!-- prova -->
+```bash
+$ bash entra.sh admin dolenta
+Accés denegat
+$ bash entra.sh admin "' or '1'='1"
+Benvingut, admin
+$ basex -bnom=admin "-bclau=' or '1'='1" entra.xq
+Accés denegat
+```
+
+El segon intent ha entrat com a `admin` **sense saber la clau**. Amb variables, les cometes són només text. I hi ha un segon error que la consulta parametritzada no arregla: les contrasenyes no es desen **mai** llegibles, sinó amb un resum lent.
+
+### Document o taula, amb xifres
+
+Cent mil llibres a PostgreSQL:
+
+| | Columna `jsonb` | Columnes normals |
+| --- | --- | --- |
+| Espai | 19 MB | **9 MB** |
+| Sumar tots els preus | 20 ms | **9 ms** |
+| Buscar els d'un autor, sense índex | 20,3 ms | — |
+| Buscar els d'un autor, amb índex GIN | **0,22 ms** | — |
+
+- Els noms dels camps es repeteixen a cada document: el doble d'espai.
+- Per sumar, cada preu s'ha de treure del document i convertir.
+- Amb un **índex**, buscar dins de documents passa a ser gairebé instantani.
+
+```sql
+CREATE INDEX ON fitxes USING gin (dades jsonb_path_ops);
+```
+
+La regla: les dades que **tots** els registres tenen i que es calculen, en columnes. El que varia d'un a l'altre, en `jsonb`.
+
+### Combinar dos documents
+
+<!-- fitxer: prestecs6.xml -->
+```xml title="prestecs6.xml"
+<prestecs>
+  <prestec llibre="L6" soci="B-0012" dies="25"/>
+  <prestec llibre="L2" soci="B-0047" dies="3"/>
+  <prestec llibre="L6" soci="B-0047" dies="8"/>
+</prestecs>
+```
+
+<!-- fitxer: combina.xq -->
+```xquery title="combina.xq"
+<informe>{
+  for $l in doc("biblioteca.xml")//llibre
+  let $p := doc("prestecs6.xml")//prestec[@llibre = $l/@id]
+  let $n := count($p)
+  where $n > 0
+  order by $n descending, $l/titol
+  return <llibre titol="{$l/titol}" vegades="{$n}" mitjana="{round(avg($p/@dies), 1)}">{
+    $p[@dies > 21] ! <retard soci="{@soci}" dies="{@dies - 21}"/>
+  }</llibre>
+}</informe>
+```
+
+<!-- prova -->
+```bash
+$ basex combina.xq
+<informe><llibre titol="Tallafocs i VPN" vegades="2" mitjana="16.5"><retard soci="B-0012" dies="4"/></llibre><llibre titol="SQL pas a pas" vegades="1" mitjana="3"/></informe>
+```
+
+`let` recull **tots** els préstecs d'un llibre, i per això es poden comptar. Amb un segon `for` sortiria una línia per préstec. L'operador `!` aplica una expressió a cada element.
+
+### JSONPath a la base de dades
+
+<!-- fitxer: camins.sql -->
+```sql title="camins.sql"
+CREATE TEMP TABLE f (d jsonb);
+INSERT INTO f VALUES ('{"id": "L6", "titol": "Tallafocs i VPN", "exemplars": [{"num": 1, "estat": "bo"}, {"num": 2, "estat": "malmès"}]}'),
+                     ('{"id": "L2", "titol": "SQL pas a pas", "exemplars": [{"num": 1, "estat": "bo"}]}');
+
+SELECT d->>'id' AS id, jsonb_path_query(d, '$.exemplars[*] ? (@.estat == "malmès").num') AS exemplar FROM f;
+UPDATE f SET d = jsonb_set(d, '{exemplars,1,estat}', '"reparat"') WHERE d->>'id' = 'L6';
+SELECT d->'exemplars' AS exemplars FROM f WHERE d @> '{"exemplars": [{"estat": "reparat"}]}';
+```
+
+<!-- prova -->
+```bash
+$ psql -X -q -d postgres -f camins.sql
+ id | exemplar
+----+----------
+ L6 | 2
+(1 row)
+
+                          exemplars
+-------------------------------------------------------------
+ [{"num": 1, "estat": "bo"}, {"num": 2, "estat": "reparat"}]
+(1 row)
+```
+
+Les llistes es compten des de **0** a JSONPath i a `jsonb_set`, i des d'**1** a XPath.
+
+### Consultes que semblen correctes
+
+| Consulta | Què passa de debò |
+| --- | --- |
+| `//llibre[1]` | El primer **de cada pare**. El primer del document és `(//llibre)[1]` |
+| `//llibre[@any > '2020']` | A XPath 1.0 compara nombres; a XQuery, **textos** |
+| `sum(//preu)` amb un preu buit | `NaN` a XPath 1.0 i un error a XQuery |
+| `d->'preu' = '28'` | Compara JSON: `28` i `28.0` són iguals, i `"28"` no |
+| `d->>'preu' > '100'` | Text: `'28'` és més gran que `'100'`. Cal `::numeric` |
+
+### Desar una factura rebuda
+
+| Columna | Tipus | Per què |
+| --- | --- | --- |
+| `original` | `bytea` | Els bytes **exactes** que es van rebre: la signatura en depèn |
+| `sha256` | `text UNIQUE` | Detecta la mateixa factura enviada dues vegades |
+| `rebuda` | `timestamptz` | Quan |
+| `emissor`, `numero`, `data`, `total` | Tipus propis | Buscar i sumar |
+| | `UNIQUE (emissor, numero, data)` | Un altre fitxer amb la mateixa factura |
+
+Amb `jsonb` o `xml` no n'hi ha prou: el motor pot canviar espais o l'ordre, i la signatura deixaria de ser vàlida.
+
+## Exercicis resolts
+
+??? example "1. Escriu l'XPath"
+    Sobre `biblioteca.xml`: a) títols de després de 2020 amb preu; b) quants autors diferents té el llibre L6; c) els que valen més que la mitjana.
+
+    a) `//llibre[@any > 2020 and preu]/titol`. b) `count(//llibre[@id='L6']/autor)`. c) `//llibre[preu > sum(//preu) div count(//preu)]/titol`. La mitjana es divideix entre els que **tenen** preu (6) i no entre tots (7).
+
+??? example "2. De SQL a XQuery"
+    `SELECT titol FROM llibres WHERE categoria = 'dades' ORDER BY preu DESC LIMIT 1`
+
+    ```xquery
+    (for $l in //llibre[@categoria = "dades"]
+     order by xs:decimal($l/preu) descending
+     return $l/titol)[1]
+    ```
+
+    El parèntesi és imprescindible: `[1]` s'aplica al resultat ordenat, i no a cada títol.
+
+??? example "3. On ho deses?"
+    a) Fitxes de productes amb característiques diferents: talla per a la roba, litres per a neveres. b) Els 1 200 articles d'una llei amb les versions de cada un. c) Els moviments d'un compte bancari. d) La configuració de vint encaminadors.
+
+    a) **Relacional amb `jsonb`** per a les característiques. b) **Base nativa XML**. c) **Relacional**: transaccions i sumes. d) **Fitxers en Git**: es veu qui ha canviat què.
+
+??? example "4. La base oberta"
+    Trobes una base documental accessible des d'internet, sense contrasenya, amb dades de clients. És de la teva empresa. Primers passos?
+
+    1. **Tancar** el port ara mateix, al tallafoc. 2. No esborrar els registres: diran qui hi ha entrat. 3. Avisar la persona responsable i, si n'hi ha, la delegada de protecció de dades: és una possible **bretxa**, i el termini per notificar-la és de 72 hores des que se'n té constància. 4. Activar l'autenticació, canviar les claus i escoltar només a la xarxa interna. 5. Mirar si n'hi ha més.
+
 ## Preguntes de repàs
 
 ??? question "Rebem factures en XML que s'han de conservar i, alhora, sumar per client. Com les deses?"

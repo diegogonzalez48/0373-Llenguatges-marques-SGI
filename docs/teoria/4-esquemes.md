@@ -293,8 +293,8 @@ Un document que ha de fallar:
 <!-- prova: falla -->
 ```bash
 $ xmllint --noout --schema biblioteca.xsd dolenta.xml
-dolenta.xml:3: Schemas validity error : Element 'llibre', attribute 'categoria': [facet 'enumeration'] The value 'cuina' is not an element of the set {'xarxes', 'dades', 'seguretat', 'sistemes', 'general'}.
-dolenta.xml:4: Schemas validity error : Element 'autor': This element is not expected. Expected is ( titol ).
+dolenta.xml:3: element llibre: Schemas validity error : Element 'llibre', attribute 'categoria': [facet 'enumeration'] The value 'cuina' is not an element of the set {'xarxes', 'dades', 'seguretat', 'sistemes', 'general'}.
+dolenta.xml:4: element autor: Schemas validity error : Element 'autor': This element is not expected. Expected is ( titol ).
 dolenta.xml fails to validate
 ```
 
@@ -377,6 +377,206 @@ Descriu regles amb XPath i dona un missatge entenedor:
 ```
 
 La factura electrònica europea (EN 16931) es comprova així: un XSD per a l'estructura i regles de Schematron per als càlculs i les condicions.
+
+## Aprofundiment
+
+### Claus i referències en un esquema
+
+Un document amb llibres i préstecs. Cada préstec ha d'apuntar a un llibre que existeixi:
+
+<!-- fitxer: prestecs.xsd -->
+```xml title="prestecs.xsd"
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
+  <xs:element name="dades">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="llibre" maxOccurs="unbounded">
+          <xs:complexType><xs:attribute name="id" type="xs:string" use="required"/></xs:complexType>
+        </xs:element>
+        <xs:element name="prestec" minOccurs="0" maxOccurs="unbounded">
+          <xs:complexType>
+            <xs:attribute name="llibre" type="xs:string" use="required"/>
+            <xs:attribute name="dia" type="xs:date" use="required"/>
+            <xs:attribute name="carnet" use="required">
+              <xs:simpleType>
+                <xs:restriction base="xs:string"><xs:pattern value="B-[0-9]{4}"/></xs:restriction>
+              </xs:simpleType>
+            </xs:attribute>
+          </xs:complexType>
+        </xs:element>
+      </xs:sequence>
+    </xs:complexType>
+    <xs:key name="clau-llibre"><xs:selector xpath="llibre"/><xs:field xpath="@id"/></xs:key>
+    <xs:keyref name="quin-llibre" refer="clau-llibre"><xs:selector xpath="prestec"/><xs:field xpath="@llibre"/></xs:keyref>
+  </xs:element>
+</xs:schema>
+```
+
+<!-- fitxer: prestecs.xml -->
+```xml title="prestecs.xml, amb tres errors"
+<dades>
+  <llibre id="L1"/>
+  <llibre id="L2"/>
+  <prestec llibre="L1" dia="2027-02-30" carnet="B-0012"/>
+  <prestec llibre="L9" dia="2027-02-28" carnet="B-0013"/>
+  <prestec llibre="L2" dia="2027-03-01" carnet="B-13"/>
+</dades>
+```
+
+<!-- prova: falla -->
+```bash
+$ xmllint --noout --schema prestecs.xsd prestecs.xml
+prestecs.xml:4: Schemas validity error : Element 'prestec', attribute 'dia': '2027-02-30' is not a valid value of the atomic type 'xs:date'.
+prestecs.xml:6: Schemas validity error : Element 'prestec', attribute 'carnet': [facet 'pattern'] The value 'B-13' is not accepted by the pattern 'B-[0-9]{4}'.
+prestecs.xml:5: Schemas validity error : Element 'prestec': No match found for key-sequence ['L9'] of keyref 'quin-llibre'.
+prestecs.xml fails to validate
+```
+
+| Error | Qui l'ha trobat |
+| --- | --- |
+| El 30 de febrer | El tipus `xs:date` |
+| Un carnet massa curt | El patró, que ha de coincidir amb **tot** el valor |
+| Un llibre inexistent | `xs:keyref`, com una clau forana |
+
+Una DTD només hauria pogut trobar el tercer, i amb `ID` i `IDREF`.
+
+### Regles entre camps amb JSON Schema
+
+«Un préstec tornat ha de portar la data de retorn; un de pendent, no»:
+
+<!-- fitxer: prestec.schema.json -->
+```json title="prestec.schema.json"
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": ["llibre", "estat"],
+  "additionalProperties": false,
+  "properties": {
+    "llibre": { "type": "string", "pattern": "^L[0-9]+$" },
+    "estat": { "enum": ["pendent", "tornat"] },
+    "retorn": { "type": "string", "format": "date" }
+  },
+  "if": { "properties": { "estat": { "const": "tornat" } } },
+  "then": { "required": ["retorn"] },
+  "else": { "not": { "required": ["retorn"] } }
+}
+```
+
+<!-- prova: falla -->
+```bash
+$ echo '{"llibre": "L3", "estat": "tornat", "retorn": "2027-03-01"}' > p1.json
+$ echo '{"llibre": "L3", "estat": "tornat"}' > p2.json
+$ python3 valida-json.py prestec.schema.json p1.json
+p1.json: vàlid
+$ python3 valida-json.py prestec.schema.json p2.json
+$: 'retorn' is a required property
+p2.json: NO és vàlid
+```
+
+Compte amb `pattern`: a JSON Schema busca **dins** del text, i per això cal `^…$`. A XSD, el patró ja s'aplica a tot el valor. La mateixa expressió, copiada d'un a l'altre, vol dir coses diferents.
+
+### 445 bytes que en valen 10 000 milions
+
+L'atac *billion laughs*: l'entitat `b` són deu `a`, `c` són deu `b`, i així nou nivells.
+
+| | Mida |
+| --- | --- |
+| El fitxer que s'envia | **445 bytes** |
+| El text que en surt si s'expandeix | 10 000 000 000 de caràcters, **10 GB** |
+
+Resultat amb eines actuals:
+
+| Eina | Resposta |
+| --- | --- |
+| `xmllint --noent` | `Maximum entity amplification factor exceeded` |
+| Python, `ElementTree` | `limit on input amplification factor (from DTD and entities) breached` |
+
+Les biblioteques al dia se'n defensen. Les **antigues** no, i són dins de molts productes. Encara val més no acceptar cap `DOCTYPE` en documents que arriben de fora: el nostre format no el necessita.
+
+### Validar bé és validar en capes
+
+| Capa | Pregunta | Eina |
+| --- | --- | --- |
+| 1. Mida | És raonable? | Límit abans de llegir |
+| 2. Sintaxi | Està ben format? | Analitzador, sense entitats externes |
+| 3. Estructura i tipus | Té el que ha de tenir? | XSD o JSON Schema |
+| 4. Regles | És coherent? Els totals quadren? | Schematron o codi |
+| 5. Context | Existeix aquest client? Ja l'hem rebut? | Base de dades |
+
+L'ordre importa: les primeres són barates i protegeixen les cares. I a cada capa, el missatge d'error ha de dir **què** i **on**, sense ensenyar rutes ni detalls interns a qui envia el document.
+
+### Provar l'esquema
+
+Un esquema també té errors. Es prova amb una carpeta de casos:
+
+| Fitxer | Ha de | Prova |
+| --- | --- | --- |
+| `be-minim.xml` | Passar | Només els camps obligatoris |
+| `be-complet.xml` | Passar | Tots els camps, amb accents i apòstrofs |
+| `mal-sense-titol.xml` | Fallar | Camp obligatori |
+| `mal-preu-negatiu.xml` | Fallar | Límit |
+| `mal-id-repetit.xml` | Fallar | Unicitat |
+
+```bash title="Al repositori, a cada canvi"
+for f in proves/be-*.xml;  do xmllint --noout --schema cataleg.xsd "$f" || exit 1; done
+for f in proves/mal-*.xml; do xmllint --noout --schema cataleg.xsd "$f" && exit 1; done
+echo "L'esquema fa el que ha de fer"
+```
+
+Si només es prova que els bons passen, un esquema que ho accepta **tot** també supera la prova.
+
+### Canviar un esquema sense trencar res
+
+| Canvi | Documents antics amb l'esquema nou | Documents nous amb l'esquema antic |
+| --- | --- | --- |
+| Afegir un element opcional | Vàlids | **No vàlids** |
+| Afegir un element obligatori | **No vàlids** | **No vàlids** |
+| Ampliar una llista de valors | Vàlids | No, si fan servir el valor nou |
+| Fer opcional un d'obligatori | Vàlids | No, si no el porten |
+
+Per això, primer s'actualitza **qui rep** i després qui envia.
+
+## Exercicis resolts
+
+??? example "1. Escriu la DTD"
+    Una recepta té un títol, un o més ingredients, un o més passos en ordre i, si cal, notes. Cada ingredient té un atribut opcional `quantitat`.
+
+    ```xml
+    <!ELEMENT recepta (titol, ingredient+, pas+, nota*)>
+    <!ELEMENT titol (#PCDATA)>
+    <!ELEMENT ingredient (#PCDATA)>
+    <!ATTLIST ingredient quantitat CDATA #IMPLIED>
+    <!ELEMENT pas (#PCDATA)>
+    <!ELEMENT nota (#PCDATA)>
+    ```
+
+    `nota*` i no `nota?`: «notes» en plural vol dir que n'hi pot haver més d'una.
+
+??? example "2. Tipus simple"
+    Escriu el tipus XSD d'un descompte: enter, de 0 a 50, i múltiple de 5.
+
+    ```xml
+    <xs:simpleType name="Descompte">
+      <xs:restriction base="xs:integer">
+        <xs:minInclusive value="0"/>
+        <xs:maxInclusive value="50"/>
+        <xs:pattern value="[0-9]*[05]"/>
+      </xs:restriction>
+    </xs:simpleType>
+    ```
+
+    XSD no té «múltiple de»: es fa amb el patró. A JSON Schema seria `"multipleOf": 5`.
+
+??? example "3. Massa estricte"
+    Un formulari internacional valida el cognom amb `[A-Z][a-z]+`. Digues quatre cognoms reals que rebutja.
+
+    `Òdena`, `O'Brien`, `García-López`, `de la Fuente`, i també `李`. Un nom no té una forma: com a molt, es comprova que no sigui buit i la llargada màxima.
+
+??? example "4. Vàlid i equivocat"
+    Una factura passa l'XSD i el total és més baix que la suma de les línies. De qui és la culpa i on s'ha de detectar?
+
+    L'XSD 1.0 no sap sumar. Cal una **segona capa**: `sum(linia/import) = total`, amb Schematron o codi. És just el que fan les regles de la factura electrònica europea.
 
 ## Preguntes de repàs
 

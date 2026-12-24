@@ -396,6 +396,147 @@ Text amb **negreta**, `codi` i un [enllaç](https://www.w3.org/).
 
 Es converteix a HTML i és el format dels README, de la documentació tècnica i d'aquests apunts.
 
+## Aprofundiment
+
+### Quant ocupa i quant triga
+
+Cent mil llibres inventats, amb les mateixes dades en cada format:
+
+| Format | Mida | Comprimit amb gzip |
+| --- | --- | --- |
+| XML | 13,8 MB | 1,38 MB |
+| JSON | 12,8 MB | 1,36 MB |
+| CSV | **5,8 MB** | 1,22 MB |
+
+Sense comprimir, XML ocupa més del doble que CSV, perquè els noms es repeteixen a cada llibre. **Comprimit**, la diferència gairebé desapareix. Per això els servidors envien les respostes comprimides, i per això «XML ocupa massa» no sol ser un bon argument.
+
+Comptar els llibres de xarxes del fitxer XML, amb Python:
+
+| Manera de llegir | Temps | Memòria |
+| --- | --- | --- |
+| Arbre sencer, amb una biblioteca lenta (`minidom`) | 2,45 s | 322 MB |
+| Arbre sencer, amb `ElementTree` | 0,22 s | 102 MB |
+| **En flux**: llegeix un llibre, el compta i l'oblida | 0,27 s | **14 MB** |
+
+L'arbre ocupa entre 7 i 23 vegades la mida del fitxer. Amb un document d'1 GB, l'arbre no cap a l'ordinador, i el flux continua ocupant 14 MB.
+
+### Accents trencats: diagnòstic
+
+<!-- prova -->
+```bash title="Els bytes no enganyen"
+$ printf 'à' | od -An -tx1
+ c3 a0
+$ printf 'à' | iconv -f UTF-8 -t ISO-8859-1 | od -An -tx1
+ e0
+$ printf 'Història' | iconv -f ISO-8859-1 -t UTF-8
+HistÃ²ria
+```
+
+La tercera ordre reprodueix l'error de sempre: un text que **ja era** UTF-8 es torna a convertir.
+
+| Es veu | Ha passat | Solució |
+| --- | --- | --- |
+| `HistÃ²ria` | UTF-8 llegit com si fos Windows-1252 | Dir al programa que és UTF-8 |
+| `Hist�ria` | Windows-1252 llegit com si fos UTF-8 | Convertir el fitxer amb `iconv` |
+| `HistÃƒÂ²ria` | S'ha convertit **dues** vegades | Tornar a l'original; no afegir una tercera conversió |
+| `Hist?ria` | S'ha desat en una codificació que no té la lletra | S'ha **perdut**: cal l'original |
+
+### Les trampes de YAML, executades
+
+<!-- fitxer: trampes.yaml -->
+```yaml title="trampes.yaml"
+versio: 1.10
+pais: NO
+permisos: 0644
+port: 22:22
+actiu: "no"
+```
+
+<!-- prova -->
+```bash
+$ python3 -c "import yaml; print(yaml.safe_load(open('trampes.yaml')))"
+{'versio': 1.1, 'pais': False, 'permisos': 420, 'port': 1342, 'actiu': 'no'}
+```
+
+| Volíem | Hem obtingut | Per què |
+| --- | --- | --- |
+| La versió 1.10 | `1.1` | És un nombre, i el zero final no compta |
+| Noruega | `False` | YAML 1.1 entén `NO` com a booleà |
+| Permisos 0644 | `420` | El zero inicial vol dir octal |
+| Port 22 cap a 22 | `1342` | Nombre en base 60: 22 × 60 + 22 |
+| El text «no» | `'no'` | Aquest porta **cometes** |
+
+La norma pràctica: cometes a tot el que és un **codi** (versions, telèfons, ports, països), encara que sembli un nombre.
+
+### Són el mateix document?
+
+Dos sistemes generen aquests fitxers. `diff` diu que són diferents:
+
+<!-- fitxer: a.xml -->
+```xml title="a.xml"
+<llibre id="L3" any="2023"><exhaurit/></llibre>
+```
+
+<!-- fitxer: b.xml -->
+```xml title="b.xml"
+<llibre   any='2023' id='L3'><exhaurit></exhaurit></llibre>
+```
+
+<!-- prova -->
+```bash title="La forma canònica elimina les diferències que no volen dir res"
+$ xmllint --c14n a.xml
+<llibre any="2023" id="L3"><exhaurit></exhaurit></llibre>
+$ xmllint --c14n b.xml
+<llibre any="2023" id="L3"><exhaurit></exhaurit></llibre>
+```
+
+Per a XML, l'ordre dels atributs, el tipus de cometes i la manera d'escriure un element buit **no tenen significat**. La forma canònica (C14N) n'escull una de sola. És imprescindible per **signar** documents: se signa la forma canònica i no els bytes, i així la signatura d'una factura no es trenca perquè un programa ha canviat unes cometes.
+
+### On n'hi ha en un sistema
+
+| Fitxer | Format | Error típic |
+| --- | --- | --- |
+| `/etc/netplan/*.yaml` | YAML | Sagnat: la xarxa no puja |
+| `/etc/docker/daemon.json` | JSON | Una coma de més: Docker no arrenca |
+| `compose.yaml` | YAML | Ports sense cometes |
+| `document.docx` | ZIP amb XML a dins | Un sol XML mal format i el programa diu que està danyat |
+| `.ini`, `.conf` | Text clau-valor, sense norma comuna | Un comentari a la mateixa línia, que passa a formar part del valor |
+| `.gpx` d'una ruta | XML | Espai de noms que la consulta ignora |
+
+Abans de reiniciar un servei, **sempre** es comprova el fitxer: `netplan try`, `jq . daemon.json`, `docker compose config`.
+
+## Exercicis resolts
+
+??? example "1. Troba els errors"
+    ```xml
+    <?xml version="1.0"?>
+    <Comanda num=17>
+      <client>Ferrer & Fills</client>
+      <nota>Entregar <b>abans de les <i>12 h</b></i></nota>
+    </comanda>
+    ```
+
+    1. `num=17` sense cometes. 2. `&` sol: cal `&amp;`. 3. `<b>` i `<i>` encreuats. 4. `<Comanda>` es tanca amb `</comanda>`: majúscules diferents. Es corregeixen **d'un en un**, començant pel primer que diu l'analitzador.
+
+??? example "2. Quin format?"
+    a) La configuració d'un servidor que editen tres persones. b) Les lectures d'un sensor, una per segon. c) Un contracte amb text, notes i referències que s'ha de signar. d) La resposta d'una API per a una aplicació de mòbil.
+
+    a) **YAML** o TOML: admet comentaris. b) **CSV** o JSON Lines: s'hi afegeix una línia sense tocar la resta. c) **XML**: contingut mixt, esquema i signatura. d) **JSON**.
+
+??? example "3. La consulta que no troba res"
+    `xmllint --xpath '//trk/name' ruta.gpx` respon *XPath set is empty*, i l'element hi és. Què passa?
+
+    El fitxer té un **espai de noms per defecte** (`xmlns="http://www.topografix.com/GPX/1/1"`), i `trk` sense prefix busca elements sense espai. Solució ràpida: `//*[local-name()="trk"]/*[local-name()="name"]`. En un programa, es declara el prefix.
+
+??? example "4. D'XML a JSON, a mà"
+    Escriu en JSON: `<alumne dni="X"><nom>Ada</nom><modul>0373</modul></alumne>`. Un alumne pot tenir diversos mòduls.
+
+    ```json
+    { "dni": "X", "nom": "Ada", "moduls": ["0373"] }
+    ```
+
+    `moduls` és una **llista** encara que només n'hi hagi un, i `"0373"` va entre cometes: com a nombre, `0373` no és JSON vàlid, i si ho fos perdria el zero.
+
 ## Preguntes de repàs
 
 ??? question "Per què JSON no és un llenguatge de marques?"

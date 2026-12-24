@@ -1,5 +1,7 @@
 # 7. Sistemes de gestió empresarial
 
+<!-- carpeta: biblioteca -->
+
 !!! abstract "Resultat d'aprenentatge"
     **RA7.** Efectua operacions amb sistemes empresarials de gestió d'informació realitzant tasques d'importació, integració, assegurament i extracció de la informació.
 
@@ -271,7 +273,8 @@ A Espanya, la factura a les administracions públiques és electrònica i en for
 EDIFACT i Facturae. És diferent de **Veri\*factu** (Reial decret 1007/2023), que regula com han de registrar les factures els programes perquè no es puguin alterar.
 
 !!! note "Calendaris"
-    Les dates d'aplicació de les dues normes s'han ajornat diverses vegades. Consulta-les a la [seu de l'Agència Tributària](https://sede.agenciatributaria.gob.es/) i al [BOE](https://www.boe.es/) abans de donar-les per bones.
+    Les dates han canviat diverses vegades. A finals de 2026: factura electrònica entre empreses, des del **6/10/2027** si es facturen més de 8 milions d'euros i des del **6/10/2028** per a la resta (Ordre HAC/1028/2026); i Veri\*factu, ajornat també fins a
+    l'octubre de 2028. Comprova-ho a la [seu de l'Agència Tributària](https://sede.agenciatributaria.gob.es/) i al [BOE](https://www.boe.es/) abans de donar-les per bones.
 
 ## 7.8 Elaboració de documentació
 
@@ -303,6 +306,214 @@ Cada procediment porta: objectiu, qui el fa, passos numerats, com es comprova i 
 | Millora | Revisió després d'uns mesos |
 
 La majoria de problemes no són tècnics: dades de poca qualitat, poca formació i processos que ningú no havia escrit mai.
+
+## Aprofundiment
+
+### Una venda, de punta a punta
+
+La botiga ven 30 teclats. Què canvia a cada mòdul:
+
+| Pas | Vendes | Inventari | Comptabilitat |
+| --- | --- | --- | --- |
+| Pressupost | Esborrany | — | — |
+| Comanda confirmada | Compromís amb el client | 30 **reservats** | — |
+| Albarà validat | Lliurat | 30 **menys** | Cost de la venda |
+| Factura | Facturat | — | El client **deu** l'import, i l'IVA |
+| Cobrament | — | — | Entra al banc; el client ja no deu res |
+
+Quan algú diu «hi ha 12 unitats al sistema i n'hi ha 42 al prestatge», la primera pregunta és quins albarans falten per validar.
+
+### El preu mitjà de les existències
+
+Es compren 100 teclats a 10 € i, més tard, 50 a 13 €. Quant val cadascun?
+
+```text
+(100 × 10 + 50 × 13) / 150 = 1 650 / 150 = 11 €
+```
+
+Si se'n venen 30 a 18 €: marge = 30 × (18 − 11) = **210 €**, un 38,9 % de la venda. Amb el mètode **FIFO** (surten primer els més antics) el cost seria 10 € i el marge, 240 €. Cap dels dos és fals: el mètode es tria **abans** de començar i no es canvia a mig any.
+
+### L'IVA i el cèntim que falta
+
+<!-- fitxer: iva.py -->
+```python title="iva.py"
+from decimal import Decimal, ROUND_HALF_UP
+
+def arrodoneix(x):
+    return x.quantize(Decimal("0.01"), ROUND_HALF_UP)
+
+linies = [Decimal("1.15"), Decimal("2.35"), Decimal("3.45")]
+iva = Decimal("0.21")
+print("línia a línia:", sum(arrodoneix(l * iva) for l in linies))
+print("sobre el total:", arrodoneix(sum(linies) * iva))
+```
+
+<!-- prova -->
+```bash
+$ python3 iva.py
+línia a línia: 1.45
+sobre el total: 1.46
+```
+
+Un cèntim de diferència. Els dos càlculs són raonables, i si l'ERP en fa servir un i la botiga en línia l'altre, les factures no quadraran **mai**. S'ha de saber quin fa cada sistema. A la factura electrònica europea, l'IVA es calcula sobre la base **total de cada tipus**.
+
+### Comprovar una factura estructurada
+
+Una factura simplificada, amb la forma que tenen les de debò:
+
+<!-- fitxer: factura.xml -->
+```xml title="factura.xml"
+<?xml version="1.0" encoding="UTF-8"?>
+<factura numero="F-2027-0031" data="2027-03-02" moneda="EUR">
+  <linia quantitat="3" preu="28.00" import="84.00"/>
+  <linia quantitat="1" preu="39.00" import="39.00"/>
+  <base>123.00</base>
+  <iva tipus="21">25.83</iva>
+  <total>149.83</total>
+</factura>
+```
+
+<!-- fitxer: revisa.sh -->
+```bash title="revisa.sh"
+mira() { printf '%-28s %s\n' "$1" "$(xmllint --xpath "$2" factura.xml)"; }
+mira "línies mal multiplicades"   'count(//linia[round(@quantitat * @preu * 100) != round(@import * 100)])'
+mira "base correcta"              'round(sum(//linia/@import) * 100) = round(//base * 100)'
+mira "IVA correcte"               'round(//base * //iva/@tipus) = round(//iva * 100)'
+mira "total correcte"             'round((//base + //iva) * 100) = round(//total * 100)'
+```
+
+<!-- prova -->
+```bash
+$ bash revisa.sh
+línies mal multiplicades    0
+base correcta                true
+IVA correcte                 true
+total correcte               false
+```
+
+La factura està ben formada, tindria un esquema correcte i el **total està malament**: 123,00 + 25,83 són 148,83. Un PDF amb el mateix error només el trobaria algú amb una calculadora.
+
+### Netejar abans d'importar
+
+<!-- fitxer: clients.csv -->
+```text title="clients.csv"
+nom;nif;correu
+Ferrer i Fills SL;b-12345674;info@ferrer.example
+FERRER I FILLS, S.L.;B12345674;INFO@FERRER.EXAMPLE
+Òptica Sol;A87654321;optica.example
+Taller Vidal;;taller@vidal.example
+```
+
+<!-- fitxer: neteja.py -->
+```python title="neteja.py"
+import csv, re
+
+vistos = {}
+for n, c in enumerate(csv.DictReader(open("clients.csv", encoding="utf-8"), delimiter=";"), start=2):
+    nif = re.sub(r"[^0-9A-Z]", "", c["nif"].upper())
+    correu = c["correu"].strip().lower()
+    if not nif:
+        print(f"línia {n}: {c['nom']}: falta el NIF")
+    elif nif in vistos:
+        print(f"línia {n}: duplicat de la línia {vistos[nif]} ({nif})")
+    elif not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", correu):
+        print(f"línia {n}: correu incorrecte: {correu}")
+    else:
+        vistos[nif] = n
+        print(f"línia {n}: correcta")
+```
+
+<!-- prova -->
+```bash
+$ python3 neteja.py
+línia 2: correcta
+línia 3: duplicat de la línia 2 (B12345674)
+línia 4: correu incorrecte: optica.example
+línia 5: Taller Vidal: falta el NIF
+```
+
+De quatre files, una de bona. És una proporció habitual en fulls de càlcul que han crescut durant anys. El duplicat s'ha trobat pel **NIF**, no pel nom: «Ferrer i Fills SL» i «FERRER I FILLS, S.L.» són textos diferents.
+
+### Importar dues vegades sense duplicar
+
+<!-- fitxer: importa.sql -->
+```sql title="importa.sql"
+CREATE TEMP TABLE productes (ref_externa text PRIMARY KEY, nom text NOT NULL, preu numeric(8,2) NOT NULL);
+INSERT INTO productes VALUES ('P-1', 'Teclat', 18), ('P-2', 'Ratolí', 9);
+
+INSERT INTO productes VALUES ('P-2', 'Ratolí sense fil', 11), ('P-3', 'Cable', 4)
+ON CONFLICT (ref_externa) DO UPDATE SET nom = excluded.nom, preu = excluded.preu
+RETURNING ref_externa, nom, preu;
+
+SELECT count(*) FROM productes;
+```
+
+<!-- prova -->
+```bash
+$ psql -X -q -d postgres -f importa.sql
+ ref_externa |       nom        | preu
+-------------+------------------+-------
+ P-2         | Ratolí sense fil | 11.00
+ P-3         | Cable            |  4.00
+(2 rows)
+
+ count
+-------
+     3
+(1 row)
+```
+
+L'**identificador extern** diu que P-2 ja existia: s'actualitza. Sense, hi hauria dos ratolins. Els ERP fan això mateix quan el fitxer porta la columna de l'identificador.
+
+### El mateix fitxer, dos preus
+
+Un fitxer porta `189.00`. Si el programa espera format català, el punt separa **milers**: 18 900 €. L'assistent d'importació pot dir que «tot és correcte», perquè 18 900 és un preu possible. Sempre es mira **un registre conegut** després d'importar, i es compara la suma.
+
+### Qui pot fer una trampa
+
+| Si la mateixa persona pot… | …i també… | El risc |
+| --- | --- | --- |
+| Crear proveïdors | Pagar factures | Un proveïdor inventat, que és ella |
+| Canviar el compte bancari d'un proveïdor | Fer la transferència | Cobrar en lloc d'altri |
+| Fer descomptes | Tancar la caixa | Vendre barat a un amic |
+| Ajustar l'inventari | Treure material | El robatori sembla un error de recompte |
+
+El canvi de **compte bancari** mereix una regla pròpia. El frau més habitual comença amb un correu fals: «hem canviat de banc». Es comprova trucant al número que **ja teníem**, no al del correu.
+
+### Còpia i restauració, amb temps
+
+| Dada | Valor |
+| --- | --- |
+| Base | 12 GB; adjunts, 80 GB |
+| Còpia de la base | Cada 4 hores |
+| Adjunts | Cada nit, incremental |
+| Pèrdua màxima (RPO) | 4 hores de comandes |
+| Copiar 92 GB a 100 MB/s | 920 s, uns **15 minuts** |
+| Restauració completa, assajada | 1 h 40 min |
+
+La còpia de fitxers és una sisena part del temps. La resta és instal·lar la **mateixa versió**, importar, reconnectar i comprovar. I si la base és de les 12 h i els adjunts de la nit, les factures del matí no tindran PDF: cal saber-ho abans.
+
+## Exercicis resolts
+
+??? example "1. Quina aplicació?"
+    a) Els comercials perden contactes. b) Ningú sap quants cargols queden. c) Direcció vol veure les vendes de cinc anys per comarca. d) Els contractes signats són a cinc carpetes.
+
+    a) **CRM**. b) **ERP**, mòdul d'inventari. c) **BI**, amb les dades de l'ERP. d) **Gestió documental**. Un ERP pot cobrir les quatre amb mòduls, i no sempre convé: primer es resol el problema més car.
+
+??? example "2. La comercial que ho veu tot"
+    Una comercial només ha de veure les seves comandes. Al menú és així, però amb l'exportació a full de càlcul surten les de tothom. Què està mal fet?
+
+    S'ha **amagat** la pantalla i no s'ha posat una regla a nivell de **registre**. Els permisos s'han d'aplicar a les dades, i es comproven per totes les vies: pantalla, cerca, exportació, informes i API.
+
+??? example "3. Cost a cinc anys"
+    Opció A: SaaS a 25 € per usuari i mes, 20 usuaris, implantació de 4 000 €. Opció B: servidor propi, 0 € de llicència, implantació de 12 000 €, servidor de 3 000 € i 6 hores al mes de manteniment a 35 €.
+
+    A: 25 × 20 × 60 + 4 000 = **34 000 €**. B: 12 000 + 3 000 + 6 × 60 × 35 = **27 600 €**. La B és més barata **si** hi ha algú que en sap i les 6 hores són reals. Amb 10 hores al mes ja costaria 36 000 €.
+
+??? example "4. El servidor de proves que enviava factures"
+    Es copia la base de producció a proves i, l'endemà, 300 clients reben una factura repetida. Què ha fallat i com s'evita?
+
+    No s'ha **neutralitzat** la còpia: el servidor de correu i les tasques programades continuaven actius. S'evita amb una eina o guió de neutralització, un entorn de proves **sense sortida** al correu, i dades personals substituïdes per inventades. També és un incident de protecció de dades que cal avaluar.
 
 ## Preguntes de repàs
 
