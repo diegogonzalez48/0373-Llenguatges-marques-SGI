@@ -44,11 +44,7 @@ Cada sistema té el seu format, i gairebé mai coincideixen. Convertir és **ada
 
 ### On s'executa
 
-```text
- document.xml ──┐
-                ├──► processador XSLT ──► resultat (HTML, XML, text)
- full.xsl ──────┘
-```
+[![Un document XML i tres fulls XSLT donen una pàgina HTML, un CSV i un altre XML](../assets/images/transformar-document.svg){ width="800" loading=lazy }](../assets/images/transformar-document.svg)
 
 | Lloc | Situació |
 | --- | --- |

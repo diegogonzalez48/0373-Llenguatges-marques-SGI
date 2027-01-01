@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 388" role="img" aria-labelledby="t d" font-family="'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif">
+<title id="t">Un document, un full i molts resultats</title>
+<desc id="d">El processador XSLT rep el document XML i un full XSL. Segons el full, en surt una pàgina HTML, un CSV per a l&#x27;ERP o un altre XML.</desc>
+<defs><marker id="f00695c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#00695c"/></marker><marker id="f0b57a4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#0b57a4"/></marker><marker id="fa34700" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#a34700"/></marker><marker id="f6a3d9a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6a3d9a"/></marker></defs>
+<rect x="1" y="1" width="798" height="386" rx="14" fill="#ffffff" stroke="#c3d0d4"/>
+<text x="28" y="40" font-size="21" font-weight="700" fill="#00695c">Un document, un full i molts resultats</text>
+<path d="M76 93h19l9 9v29h-28z" fill="#ffffff" stroke="#0b57a4" stroke-width="2"/><path d="M82 108h16m-16 7h16m-16 7h10" stroke="#0b57a4" stroke-width="2"/>
+<text x="90" y="154" font-size="14" fill="#17313a" text-anchor="middle" font-weight="700" font-family="Consolas, 'DejaVu Sans Mono', Menlo, monospace">cataleg.xml</text>
+<text x="90" y="173" font-size="13" fill="#48606a" text-anchor="middle" font-weight="400">les dades</text>
+<rect x="347.0" y="67.0" width="150" height="50" rx="9" fill="#f1f5f6" stroke="#48606a" stroke-width="1.8"/>
+<text x="422" y="87.9" font-size="14" fill="#48606a" text-anchor="middle" font-weight="700">Processador</text>
+<text x="422" y="106.9" font-size="13" fill="#17313a" text-anchor="middle" font-weight="400">XSLT</text>
+<polyline points="118,112 180,112 180,104 344,104" fill="none" stroke="#0b57a4" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#f0b57a4)"/>
+<rect x="209.5" y="68.95" width="97" height="22.099999999999998" rx="6" fill="#fdeedd" stroke="#a34700" stroke-width="1.2"/>
+<text x="258" y="84.55" font-size="13" fill="#a34700" text-anchor="middle" font-weight="600" font-family="Consolas, 'DejaVu Sans Mono', Menlo, monospace">a-html.xsl</text>
+<polyline points="324,80 344,80" fill="none" stroke="#a34700" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#fa34700)"/>
+<polyline points="500,92 566,92" fill="none" stroke="#a34700" stroke-width="3" stroke-linejoin="round" marker-end="url(#fa34700)"/>
+<path d="M578 73h19l9 9v29h-28z" fill="#ffffff" stroke="#a34700" stroke-width="2"/><path d="M584 88h16m-16 7h16m-16 7h10" stroke="#a34700" stroke-width="2"/>
+<text x="620" y="90" font-size="15" fill="#a34700" text-anchor="start" font-weight="700">pàgina HTML</text>
+<text x="620" y="109" font-size="13" fill="#48606a" text-anchor="start" font-weight="400">per a les persones</text>
+<rect x="347.0" y="149.0" width="150" height="50" rx="9" fill="#f1f5f6" stroke="#48606a" stroke-width="1.8"/>
+<text x="422" y="169.9" font-size="14" fill="#48606a" text-anchor="middle" font-weight="700">Processador</text>
+<text x="422" y="188.9" font-size="13" fill="#17313a" text-anchor="middle" font-weight="400">XSLT</text>
+<polyline points="118,112 180,112 180,186 344,186" fill="none" stroke="#0b57a4" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#f0b57a4)"/>
+<rect x="209.5" y="150.95" width="97" height="22.099999999999998" rx="6" fill="#f0e8f8" stroke="#6a3d9a" stroke-width="1.2"/>
+<text x="258" y="166.55" font-size="13" fill="#6a3d9a" text-anchor="middle" font-weight="600" font-family="Consolas, 'DejaVu Sans Mono', Menlo, monospace">a-odoo.xsl</text>
+<polyline points="324,162 344,162" fill="none" stroke="#6a3d9a" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#f6a3d9a)"/>
+<polyline points="500,174 566,174" fill="none" stroke="#6a3d9a" stroke-width="3" stroke-linejoin="round" marker-end="url(#f6a3d9a)"/>
+<path d="M578 155h19l9 9v29h-28z" fill="#ffffff" stroke="#6a3d9a" stroke-width="2"/><path d="M584 170h16m-16 7h16m-16 7h10" stroke="#6a3d9a" stroke-width="2"/>
+<text x="620" y="172" font-size="15" fill="#6a3d9a" text-anchor="start" font-weight="700">CSV</text>
+<text x="620" y="191" font-size="13" fill="#48606a" text-anchor="start" font-weight="400">per a l&#x27;ERP</text>
+<rect x="347.0" y="231.0" width="150" height="50" rx="9" fill="#f1f5f6" stroke="#48606a" stroke-width="1.8"/>
+<text x="422" y="251.9" font-size="14" fill="#48606a" text-anchor="middle" font-weight="700">Processador</text>
+<text x="422" y="270.9" font-size="13" fill="#17313a" text-anchor="middle" font-weight="400">XSLT</text>
+<polyline points="118,112 180,112 180,268 344,268" fill="none" stroke="#0b57a4" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#f0b57a4)"/>
+<rect x="189.5" y="232.95" width="137" height="22.099999999999998" rx="6" fill="#e0f2f0" stroke="#00695c" stroke-width="1.2"/>
+<text x="258" y="248.55" font-size="13" fill="#00695c" text-anchor="middle" font-weight="600" font-family="Consolas, 'DejaVu Sans Mono', Menlo, monospace">a-proveidor.xsl</text>
+<polyline points="324,244 344,244" fill="none" stroke="#00695c" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#f00695c)"/>
+<polyline points="500,256 566,256" fill="none" stroke="#00695c" stroke-width="3" stroke-linejoin="round" marker-end="url(#f00695c)"/>
+<path d="M578 237h19l9 9v29h-28z" fill="#ffffff" stroke="#00695c" stroke-width="2"/><path d="M584 252h16m-16 7h16m-16 7h10" stroke="#00695c" stroke-width="2"/>
+<text x="620" y="254" font-size="15" fill="#00695c" text-anchor="start" font-weight="700">un altre XML</text>
+<text x="620" y="273" font-size="13" fill="#48606a" text-anchor="start" font-weight="400">per al proveïdor</text>
+<rect x="28" y="302" width="744" height="62" rx="8" fill="#f1f5f6" stroke="#c3d0d4" stroke-width="1.5"/>
+<text x="44" y="326" font-size="14" fill="#17313a" text-anchor="start" font-weight="400">Si canvia un preu, es canvia en un sol lloc i es tornen a generar tots els resultats.</text>
+<text x="44" y="348" font-size="14" fill="#17313a" text-anchor="start" font-weight="400">Després de convertir es compta: tants llibres a l&#x27;entrada, tants a la sortida.</text>
+</svg>

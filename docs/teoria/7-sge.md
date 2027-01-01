@@ -153,13 +153,7 @@ Un mòdul és codi que s'executa amb accés a totes les dades. Abans d'instal·l
 
 La integració vol dir que una acció en un mòdul té efecte als altres sense tornar a escriure les dades.
 
-```text
- pressupost ─► comanda ─► albarà ─► factura ─► cobrament
-  (vendes)    (vendes)  (inventari) (comptabilitat)
-                 │          │            │
-              client i   existències   assentament
-              producte   descomptades  comptable
-```
+[![Pressupost, comanda, albarà, factura i cobrament, sobre una sola base de dades](../assets/images/erp-cadena.svg){ width="800" loading=lazy }](../assets/images/erp-cadena.svg)
 
 | Dada mestra | Qui la fa servir |
 | --- | --- |

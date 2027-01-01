@@ -173,16 +173,7 @@ combinació de protocol, nom i port.
 
 El **DOM** (*Document Object Model*) és la representació del document com un arbre d'objectes. El navegador el construeix a partir de l'HTML, i el que es veu és el DOM, no el fitxer.
 
-```text
-document
- └─ html
-     ├─ head ─ title ─ "Biblioteca"
-     └─ body
-         ├─ h1 ─ "Llibres"
-         └─ ul#llista
-             ├─ li.xarxes ─ "Tallafocs i VPN"
-             └─ li.dades ── "SQL pas a pas"
-```
+[![L'arbre del document i els dos elements li que tria querySelectorAll](../assets/images/arbre-dom.svg){ width="800" loading=lazy }](../assets/images/arbre-dom.svg)
 
 ### Seleccionar
 
