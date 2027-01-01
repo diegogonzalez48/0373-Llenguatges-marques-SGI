@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 452" role="img" aria-labelledby="t d" font-family="'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif">
+<title id="t">La mateixa dada, en tres formats</title>
+<desc id="d">Un llibre amb títol, autora i preu escrit en XML, JSON i YAML. Els tres descriuen el mateix arbre: canvia com es marca on comença i on acaba cada cosa.</desc>
+<defs><marker id="f00695c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#00695c"/></marker></defs>
+<rect x="1" y="1" width="798" height="450" rx="14" fill="#ffffff" stroke="#c3d0d4"/>
+<text x="28" y="40" font-size="21" font-weight="700" fill="#00695c">La mateixa dada, en tres formats</text>
+<rect x="28" y="62" width="240" height="166" rx="12" fill="#fdeedd" stroke="#a34700" stroke-width="1.6"/>
+<text x="42" y="85" font-size="15" fill="#a34700" text-anchor="start" font-weight="700">XML</text>
+<text x="42" y="108" font-size="13" fill="#17313a" text-anchor="start" font-weight="400" font-family="Consolas, 'DejaVu Sans Mono', Menlo, monospace">&lt;llibre id=&quot;L2&quot;&gt;</text>
+<text x="42" y="129" font-size="13" fill="#17313a" text-anchor="start" font-weight="400" font-family="Consolas, 'DejaVu Sans Mono', Menlo, monospace">  &lt;titol&gt;Tallafocs&lt;/titol&gt;</text>
+<text x="42" y="150" font-size="13" fill="#17313a" text-anchor="start" font-weight="400" font-family="Consolas, 'DejaVu Sans Mono', Menlo, monospace">  &lt;preu&gt;41.90&lt;/preu&gt;</text>
+<text x="42" y="171" font-size="13" fill="#17313a" text-anchor="start" font-weight="400" font-family="Consolas, 'DejaVu Sans Mono', Menlo, monospace">&lt;/llibre&gt;</text>
+<text x="148" y="250" font-size="12.5" fill="#a34700" text-anchor="middle" font-weight="600">Etiquetes que s&#x27;obren i es tanquen</text>
+<rect x="280" y="62" width="240" height="166" rx="12" fill="#e3eefa" stroke="#0b57a4" stroke-width="1.6"/>
+<text x="294" y="85" font-size="15" fill="#0b57a4" text-anchor="start" font-weight="700">JSON</text>
+<text x="294" y="108" font-size="13" fill="#17313a" text-anchor="start" font-weight="400" font-family="Consolas, 'DejaVu Sans Mono', Menlo, monospace">{</text>
+<text x="294" y="129" font-size="13" fill="#17313a" text-anchor="start" font-weight="400" font-family="Consolas, 'DejaVu Sans Mono', Menlo, monospace">  &quot;id&quot;: &quot;L2&quot;,</text>
+<text x="294" y="150" font-size="13" fill="#17313a" text-anchor="start" font-weight="400" font-family="Consolas, 'DejaVu Sans Mono', Menlo, monospace">  &quot;titol&quot;: &quot;Tallafocs&quot;,</text>
+<text x="294" y="171" font-size="13" fill="#17313a" text-anchor="start" font-weight="400" font-family="Consolas, 'DejaVu Sans Mono', Menlo, monospace">  &quot;preu&quot;: 41.90</text>
+<text x="294" y="192" font-size="13" fill="#17313a" text-anchor="start" font-weight="400" font-family="Consolas, 'DejaVu Sans Mono', Menlo, monospace">}</text>
+<text x="400" y="250" font-size="12.5" fill="#0b57a4" text-anchor="middle" font-weight="600">Claus, comes i cometes dobles</text>
+<rect x="532" y="62" width="240" height="166" rx="12" fill="#f0e8f8" stroke="#6a3d9a" stroke-width="1.6"/>
+<text x="546" y="85" font-size="15" fill="#6a3d9a" text-anchor="start" font-weight="700">YAML</text>
+<text x="546" y="108" font-size="13" fill="#17313a" text-anchor="start" font-weight="400" font-family="Consolas, 'DejaVu Sans Mono', Menlo, monospace">id: L2</text>
+<text x="546" y="129" font-size="13" fill="#17313a" text-anchor="start" font-weight="400" font-family="Consolas, 'DejaVu Sans Mono', Menlo, monospace">titol: Tallafocs</text>
+<text x="546" y="150" font-size="13" fill="#17313a" text-anchor="start" font-weight="400" font-family="Consolas, 'DejaVu Sans Mono', Menlo, monospace">preu: 41.90</text>
+<text x="652" y="250" font-size="12.5" fill="#6a3d9a" text-anchor="middle" font-weight="600">El sagnat mana: espais, mai tabuladors</text>
+<rect x="335.0" y="279.0" width="130" height="38" rx="9" fill="#00695c" stroke="#00695c" stroke-width="1.8"/>
+<text x="400" y="303.25" font-size="15" fill="#ffffff" text-anchor="middle" font-weight="700">llibre L2</text>
+<polyline points="400,318 400,334 250,334 250,346" fill="none" stroke="#00695c" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#f00695c)"/>
+<rect x="165.0" y="348.0" width="170" height="48" rx="9" fill="#e0f2f0" stroke="#00695c" stroke-width="1.8"/>
+<text x="250" y="368.25" font-size="15" fill="#00695c" text-anchor="middle" font-weight="700">títol</text>
+<text x="250" y="387.25" font-size="13" fill="#17313a" text-anchor="middle" font-weight="400">Tallafocs</text>
+<polyline points="400,318 400,334 550,334 550,346" fill="none" stroke="#00695c" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#f00695c)"/>
+<rect x="465.0" y="348.0" width="170" height="48" rx="9" fill="#e0f2f0" stroke="#00695c" stroke-width="1.8"/>
+<text x="550" y="368.25" font-size="15" fill="#00695c" text-anchor="middle" font-weight="700">preu</text>
+<text x="550" y="387.25" font-size="13" fill="#17313a" text-anchor="middle" font-weight="400">41.90</text>
+<text x="400" y="362" font-size="13" fill="#48606a" text-anchor="middle" font-weight="400">el mateix arbre</text>
+<rect x="28" y="404" width="744" height="40" rx="8" fill="#f1f5f6" stroke="#c3d0d4" stroke-width="1.5"/>
+<text x="44" y="428" font-size="14" fill="#17313a" text-anchor="start" font-weight="400">Atenció als tipus: a XML tot és text fins que un esquema digui el contrari. A JSON, 41.90 és un nombre.</text>
+</svg>

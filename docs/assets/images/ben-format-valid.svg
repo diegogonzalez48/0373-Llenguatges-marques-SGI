@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 400" role="img" aria-labelledby="t d" font-family="'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif">
+<title id="t">Ben format no és el mateix que vàlid</title>
+<desc id="d">Primer es comprova la sintaxi: etiquetes tancades i ben encaixades. Després, l&#x27;esquema: que hi siguin els camps que toquen i amb el tipus correcte. Finalment hi ha regles que cap esquema no comprova.</desc>
+<defs><marker id="f00695c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#00695c"/></marker><marker id="fb3261e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#b3261e"/></marker></defs>
+<rect x="1" y="1" width="798" height="398" rx="14" fill="#ffffff" stroke="#c3d0d4"/>
+<text x="28" y="40" font-size="21" font-weight="700" fill="#00695c">Ben format no és el mateix que vàlid</text>
+<rect x="48.0" y="70.0" width="212" height="84" rx="9" fill="#e3eefa" stroke="#0b57a4" stroke-width="1.8"/>
+<text x="154" y="99.25" font-size="15" fill="#0b57a4" text-anchor="middle" font-weight="700">1 · Sintaxi</text>
+<text x="154" y="118.25" font-size="13" fill="#17313a" text-anchor="middle" font-weight="400">Està ben format?</text>
+<text x="154" y="136.25" font-size="13" fill="#17313a" text-anchor="middle" font-weight="400">xmllint --noout</text>
+<polyline points="262,112 292,112" fill="none" stroke="#00695c" stroke-width="3.4" stroke-linejoin="round" marker-end="url(#f00695c)"/>
+<polyline points="154,156 154,184" fill="none" stroke="#b3261e" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#fb3261e)"/>
+<rect x="48" y="188" width="212" height="88" rx="8" fill="#fbe9e7" stroke="#b3261e" stroke-width="1.5"/>
+<text x="154" y="210" font-size="13" fill="#b3261e" text-anchor="middle" font-weight="700">El que atura</text>
+<text x="154" y="234" font-size="14" fill="#17313a" text-anchor="middle" font-weight="400">etiqueta sense tancar</text>
+<text x="154" y="257" font-size="14" fill="#17313a" text-anchor="middle" font-weight="400">cometes obertes</text>
+<rect x="294.0" y="70.0" width="212" height="84" rx="9" fill="#f0e8f8" stroke="#6a3d9a" stroke-width="1.8"/>
+<text x="400" y="99.25" font-size="15" fill="#6a3d9a" text-anchor="middle" font-weight="700">2 · Esquema</text>
+<text x="400" y="118.25" font-size="13" fill="#17313a" text-anchor="middle" font-weight="400">És vàlid?</text>
+<text x="400" y="136.25" font-size="13" fill="#17313a" text-anchor="middle" font-weight="400">DTD, XSD, JSON Schema</text>
+<polyline points="508,112 538,112" fill="none" stroke="#00695c" stroke-width="3.4" stroke-linejoin="round" marker-end="url(#f00695c)"/>
+<polyline points="400,156 400,184" fill="none" stroke="#b3261e" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#fb3261e)"/>
+<rect x="294" y="188" width="212" height="88" rx="8" fill="#fbe9e7" stroke="#b3261e" stroke-width="1.5"/>
+<text x="400" y="210" font-size="13" fill="#b3261e" text-anchor="middle" font-weight="700">El que atura</text>
+<text x="400" y="234" font-size="14" fill="#17313a" text-anchor="middle" font-weight="400">falta el títol</text>
+<text x="400" y="257" font-size="14" fill="#17313a" text-anchor="middle" font-weight="400">l&#x27;any és «dos mil»</text>
+<rect x="540.0" y="70.0" width="212" height="84" rx="9" fill="#fdeedd" stroke="#a34700" stroke-width="1.8"/>
+<text x="646" y="99.25" font-size="15" fill="#a34700" text-anchor="middle" font-weight="700">3 · Sentit</text>
+<text x="646" y="118.25" font-size="13" fill="#17313a" text-anchor="middle" font-weight="400">És veritat?</text>
+<text x="646" y="136.25" font-size="13" fill="#17313a" text-anchor="middle" font-weight="400">persones o programa</text>
+<polyline points="646,156 646,184" fill="none" stroke="#b3261e" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#fb3261e)"/>
+<rect x="540" y="188" width="212" height="88" rx="8" fill="#fbe9e7" stroke="#b3261e" stroke-width="1.5"/>
+<text x="646" y="210" font-size="13" fill="#b3261e" text-anchor="middle" font-weight="700">El que atura</text>
+<text x="646" y="234" font-size="14" fill="#17313a" text-anchor="middle" font-weight="400">any de publicació: 2190</text>
+<text x="646" y="257" font-size="14" fill="#17313a" text-anchor="middle" font-weight="400">l&#x27;ISBN és d&#x27;un altre</text>
+<rect x="28" y="294" width="744" height="84" rx="8" fill="#f1f5f6" stroke="#c3d0d4" stroke-width="1.5"/>
+<text x="44" y="318" font-size="14" fill="#17313a" text-anchor="start" font-weight="400">Un document pot estar ben format i no ser vàlid. No pot ser vàlid si no està ben format.</text>
+<text x="44" y="340" font-size="14" fill="#17313a" text-anchor="start" font-weight="400">L&#x27;esquema és un contracte: diu a qui envia i a qui rep què hi ha d&#x27;haver.</text>
+<text x="44" y="362" font-size="14" fill="#17313a" text-anchor="start" font-weight="400">No llegeixis XML d&#x27;altri amb entitats externes activades: és una porta d&#x27;atac (XXE).</text>
+</svg>

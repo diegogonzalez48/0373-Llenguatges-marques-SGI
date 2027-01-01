@@ -218,6 +218,8 @@ El sagnat es fa amb **espais, mai amb tabuladors**. El perill és el tipus que e
 
 ### El mateix en els tres
 
+[![Un llibre escrit en XML, JSON i YAML, i l'arbre que tenen en comú](../assets/images/mateixa-dada.svg){ width="800" loading=lazy }](../assets/images/mateixa-dada.svg)
+
 | Concepte | XML | JSON | YAML |
 | --- | --- | --- | --- |
 | Text barrejat amb marques | Sí | No | No |

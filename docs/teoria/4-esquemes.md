@@ -221,6 +221,8 @@ Abans de crear-ne un, convé buscar si ja n'hi ha: UBL i Facturae per a factures
 
 ## 4.3 Associació de descripcions amb documents. Validació
 
+[![Primer la sintaxi, després l'esquema i al final el sentit, amb el que atura cada pas](../assets/images/ben-format-valid.svg){ width="800" loading=lazy }](../assets/images/ben-format-valid.svg)
+
 ### Com s'associen
 
 === "DTD externa"

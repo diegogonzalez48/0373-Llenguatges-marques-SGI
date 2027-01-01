@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 440" role="img" aria-labelledby="t d" font-family="'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif">
+<title id="t">De l&#x27;HTML a l&#x27;arbre que toca JavaScript</title>
+<desc id="d">El document té html, amb head i body. Dins del body hi ha un h1 i una llista ul amb identificador llista, que conté dos elements li. La crida querySelectorAll de llista li selecciona els dos li.</desc>
+<defs><marker id="fa34700" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#a34700"/></marker></defs>
+<rect x="1" y="1" width="798" height="438" rx="14" fill="#ffffff" stroke="#c3d0d4"/>
+<text x="28" y="40" font-size="21" font-weight="700" fill="#00695c">De l&#x27;HTML a l&#x27;arbre que toca JavaScript</text>
+<polyline points="400,100 400,110.0 400,110.0 400,120" fill="none" stroke="#48606a" stroke-width="2.2" stroke-linejoin="round"/>
+<polyline points="400,156 400,167.0 180,167.0 180,178" fill="none" stroke="#48606a" stroke-width="2.2" stroke-linejoin="round"/>
+<polyline points="400,156 400,167.0 560,167.0 560,178" fill="none" stroke="#48606a" stroke-width="2.2" stroke-linejoin="round"/>
+<polyline points="180,214 180,225.0 180,225.0 180,236" fill="none" stroke="#48606a" stroke-width="2.2" stroke-linejoin="round"/>
+<polyline points="560,214 560,225.0 400,225.0 400,236" fill="none" stroke="#48606a" stroke-width="2.2" stroke-linejoin="round"/>
+<polyline points="560,214 560,225.0 640,225.0 640,236" fill="none" stroke="#48606a" stroke-width="2.2" stroke-linejoin="round"/>
+<polyline points="640,272 640,286.0 540,286.0 540,300" fill="none" stroke="#a34700" stroke-width="2.2" stroke-linejoin="round"/>
+<polyline points="640,272 640,286.0 710,286.0 710,300" fill="none" stroke="#a34700" stroke-width="2.2" stroke-linejoin="round"/>
+<rect x="342.0" y="65" width="116" height="34" rx="7" fill="#e0f2f0" stroke="#00695c" stroke-width="1.8"/>
+<text x="400" y="87" font-size="14" fill="#00695c" text-anchor="middle" font-weight="700" font-family="Consolas, 'DejaVu Sans Mono', Menlo, monospace">document</text>
+<rect x="342.0" y="121" width="116" height="34" rx="7" fill="#f1f5f6" stroke="#48606a" stroke-width="1.8"/>
+<text x="400" y="143" font-size="14" fill="#48606a" text-anchor="middle" font-weight="700" font-family="Consolas, 'DejaVu Sans Mono', Menlo, monospace">html</text>
+<rect x="122.0" y="179" width="116" height="34" rx="7" fill="#f1f5f6" stroke="#48606a" stroke-width="1.8"/>
+<text x="180" y="201" font-size="14" fill="#48606a" text-anchor="middle" font-weight="700" font-family="Consolas, 'DejaVu Sans Mono', Menlo, monospace">head</text>
+<rect x="502.0" y="179" width="116" height="34" rx="7" fill="#f1f5f6" stroke="#48606a" stroke-width="1.8"/>
+<text x="560" y="201" font-size="14" fill="#48606a" text-anchor="middle" font-weight="700" font-family="Consolas, 'DejaVu Sans Mono', Menlo, monospace">body</text>
+<rect x="122.0" y="237" width="116" height="34" rx="7" fill="#f1f5f6" stroke="#48606a" stroke-width="1.8"/>
+<text x="180" y="259" font-size="14" fill="#48606a" text-anchor="middle" font-weight="700" font-family="Consolas, 'DejaVu Sans Mono', Menlo, monospace">title</text>
+<rect x="342.0" y="237" width="116" height="34" rx="7" fill="#e3eefa" stroke="#0b57a4" stroke-width="1.8"/>
+<text x="400" y="259" font-size="14" fill="#0b57a4" text-anchor="middle" font-weight="700" font-family="Consolas, 'DejaVu Sans Mono', Menlo, monospace">h1</text>
+<rect x="575.0" y="237" width="130" height="34" rx="7" fill="#e3eefa" stroke="#0b57a4" stroke-width="1.8"/>
+<text x="640" y="259" font-size="14" fill="#0b57a4" text-anchor="middle" font-weight="700" font-family="Consolas, 'DejaVu Sans Mono', Menlo, monospace">ul#llista</text>
+<rect x="475.0" y="301" width="130" height="34" rx="7" fill="#fdeedd" stroke="#a34700" stroke-width="1.8"/>
+<text x="540" y="323" font-size="14" fill="#a34700" text-anchor="middle" font-weight="700" font-family="Consolas, 'DejaVu Sans Mono', Menlo, monospace">li.xarxes</text>
+<rect x="650.0" y="301" width="120" height="34" rx="7" fill="#fdeedd" stroke="#a34700" stroke-width="1.8"/>
+<text x="710" y="323" font-size="14" fill="#a34700" text-anchor="middle" font-weight="700" font-family="Consolas, 'DejaVu Sans Mono', Menlo, monospace">li.dades</text>
+<rect x="28" y="300" width="416" height="56" rx="8" fill="#fdeedd" stroke="#a34700" stroke-width="1.6"/>
+<text x="42" y="324" font-size="14" fill="#a34700" text-anchor="start" font-weight="700" font-family="Consolas, 'DejaVu Sans Mono', Menlo, monospace">document.querySelectorAll(&#x27;#llista li&#x27;)</text>
+<text x="42" y="345" font-size="14" fill="#17313a" text-anchor="start" font-weight="400">torna els dos elements taronja</text>
+<polyline points="446,320 472,320" fill="none" stroke="#a34700" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#fa34700)"/>
+<rect x="28" y="372" width="744" height="62" rx="8" fill="#f1f5f6" stroke="#c3d0d4" stroke-width="1.5"/>
+<text x="44" y="396" font-size="13" fill="#17313a" text-anchor="start" font-weight="400">El que es veu a la pantalla és l&#x27;arbre, no el fitxer. Si un guió hi afegeix un li, el fitxer HTML no canvia.</text>
+<text x="44" y="418" font-size="14" fill="#17313a" text-anchor="start" font-weight="400">El text també és un node: «SQL pas a pas» penja del li.dades.</text>
+</svg>

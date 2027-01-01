@@ -273,15 +273,7 @@ Es compara d'esquerra a dreta: `#menu a` guanya les altres dues. Algunes propiet
 
 ### Model de caixa
 
-```text
-┌──────────── margin ────────────┐
-│ ┌───────── border ───────────┐ │
-│ │ ┌─────── padding ────────┐ │ │
-│ │ │        contingut       │ │ │
-│ │ └────────────────────────┘ │ │
-│ └────────────────────────────┘ │
-└────────────────────────────────┘
-```
+[![Contingut, padding, border i margin, i l'amplada amb content-box i amb border-box](../assets/images/model-caixa.svg){ width="800" loading=lazy }](../assets/images/model-caixa.svg)
 
 Per defecte, `width` mesura només el contingut. Amb `box-sizing: border-box` inclou també el farciment i la vora, que és més fàcil de calcular.
 
